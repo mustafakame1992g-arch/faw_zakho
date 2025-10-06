@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/al_faw_zakho.iml" filepath="$PROJECT_DIR$/al_faw_zakho.iml" />
+      <module fileurl="file://$PROJECT_DIR$/android/al_faw_zakho_android.iml" filepath="$PROJECT_DIR$/android/al_faw_zakho_android.iml" />
+    </modules>
+  </component>
+</project>

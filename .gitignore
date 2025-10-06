@@ -1,0 +1,34 @@
+# Flutter specific
+*.aab
+*.apk
+*.so
+*.bin
+*.zip
+
+# بناء Flutter
+/android/app/build/
+/ios/
+/windows/
+/linux/
+/macos/
+
+# ملفات Android Studio المهمة
+/android/.gradle/
+/android/local.properties
+
+# Android build (أكثر شمولاً)
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+*.keystore
+
+# iOS build
+ios/**/build/
+ios/**/*.mode1v3
+ios/**/*.mode2v3
+ios/**/*.moved-aside
+ios/**/*.pbxuser
+ios/**/*.perspectivev3
+ios/**/*.pyc
+ios/**/*.sync/
