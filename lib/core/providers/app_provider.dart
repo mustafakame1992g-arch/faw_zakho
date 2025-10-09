@@ -2,11 +2,9 @@
 import 'package:flutter/material.dart';
 import 'dart:developer' as developer;
 import '/core/network/api_client.dart';
-import '/data/mock/mock_data_service.dart' as mock_service;
 
 class AppProvider extends ChangeNotifier {
   ApiClient? _apiClient;
-  mock_service.AdvancedMockService? _mockService;
   bool _isAppInitialized = false;
   String? _initializationError;
   String _dataState = 'initial';
@@ -19,10 +17,7 @@ class AppProvider extends ChangeNotifier {
     _apiClient = apiClient;
   }
 
-  void setMockDataService(mock_service.AdvancedMockService service) {
-    _mockService = service;
-    developer.log('[AppProvider] MockDataService set successfully', name: 'PROVIDER');
-  }
+
 
   Future<void> generateMockData({bool forceRefresh = false, bool demoMode = false}) async {
     try {
@@ -31,9 +26,7 @@ class AppProvider extends ChangeNotifier {
       notifyListeners();
 
 
-      await mock_service.AdvancedMockService.generateAndSaveMockData(
-        saveToDatabase: true,
-      );
+
 
         _dataState = 'mock_data_loaded';
         developer.log('[AppProvider] Mock data generated successfully', name: 'DATA');
@@ -86,9 +79,7 @@ class AppProvider extends ChangeNotifier {
         developer.log('[AppProvider] API Client is available', name: 'API');
       }
 
-      if (_mockService != null) {
-        developer.log('[AppProvider] MockDataService is available', name: 'MOCK');
-      }
+      
 
       _isAppInitialized = true;
       _dataState = 'app_initialized';

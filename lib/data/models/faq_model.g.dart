@@ -6,17 +6,17 @@ part of 'faq_model.dart';
 // TypeAdapterGenerator
 // **************************************************************************
 
-class FAQModelAdapter extends TypeAdapter<FAQModel> {
+class FaqModelAdapter extends TypeAdapter<FaqModel> {
   @override
-  final int typeId = 3;
+  final int typeId = 4;
 
   @override
-  FAQModel read(BinaryReader reader) {
+  FaqModel read(BinaryReader reader) {
     final numOfFields = reader.readByte();
     final fields = <int, dynamic>{
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
-    return FAQModel(
+    return FaqModel(
       id: fields[0] as String,
       questionAr: fields[1] as String,
       questionEn: fields[2] as String,
@@ -31,7 +31,7 @@ class FAQModelAdapter extends TypeAdapter<FAQModel> {
   }
 
   @override
-  void write(BinaryWriter writer, FAQModel obj) {
+  void write(BinaryWriter writer, FaqModel obj) {
     writer
       ..writeByte(10)
       ..writeByte(0)
@@ -62,7 +62,7 @@ class FAQModelAdapter extends TypeAdapter<FAQModel> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is FAQModelAdapter &&
+      other is FaqModelAdapter &&
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }

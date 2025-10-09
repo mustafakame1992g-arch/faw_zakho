@@ -261,4 +261,29 @@ Stack: ${stack ?? 'No stack trace'}
           name: 'ERROR_SYS');
     }
   }
+
+
+    // 🌍 دالة عامة آمنة يمكن استدعاؤها من أي مكان لتسجيل خطأ يدوي
+  static Future<void> capture(
+    Object error,
+    StackTrace? stack, {
+    String source = 'Manual',
+    String? hint,
+    ErrorSeverity severity = ErrorSeverity.medium,
+  }) async {
+    try {
+      // استخدم نفس المنهجية الداخلية _handleError
+      await _handleError(
+        error,
+        stack,
+        source: hint ?? source,
+        severity: severity,
+      );
+    } catch (e, st) {
+      // إذا صار خطأ أثناء التسجيل نفسه، نسجّله محلياً بدون كراش
+      developer.log('[GlobalErrorHandler.capture] Failed: $e',
+          name: 'ERROR_SYS', error: e, stackTrace: st);
+    }
+  }
+
 }

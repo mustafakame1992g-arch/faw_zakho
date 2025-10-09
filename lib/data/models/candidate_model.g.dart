@@ -8,7 +8,7 @@ part of 'candidate_model.dart';
 
 class CandidateModelAdapter extends TypeAdapter<CandidateModel> {
   @override
-  final int typeId = 1;
+  final int typeId = 3;
 
   @override
   CandidateModel read(BinaryReader reader) {

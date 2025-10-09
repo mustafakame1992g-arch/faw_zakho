@@ -3,8 +3,8 @@ import 'package:hive/hive.dart';
 part 'faq_model.g.dart';
 
 /// ❓ FAQModel (ar/en only)
-@HiveType(typeId: 3)
-class FAQModel {
+@HiveType(typeId: 4)
+class FaqModel {
   @HiveField(0)  final String id;
   @HiveField(1)  final String questionAr;
   @HiveField(2)  final String questionEn;
@@ -18,7 +18,7 @@ class FAQModel {
   @HiveField(8)  final DateTime createdAt;
   @HiveField(9)  final int viewCount;
 
-  const FAQModel({
+  const FaqModel({
     required this.id,
     required this.questionAr,
     required this.questionEn,
@@ -32,7 +32,7 @@ class FAQModel {
   });
 
   // JSON
-  factory FAQModel.fromJson(Map<String, dynamic> j) => FAQModel(
+  factory FaqModel.fromJson(Map<String, dynamic> j) => FaqModel(
         id: (j['id'] ?? '').toString(),
         questionAr: (j['question_ar'] ?? '').toString(),
         questionEn: (j['question_en'] ?? '').toString(),
@@ -62,7 +62,7 @@ class FAQModel {
   String getQuestion(String code) => code == 'en' ? questionEn : questionAr;
   String getAnswer(String code) => code == 'en' ? answerEn : answerAr;
 
-  FAQModel copyWith({
+  FaqModel copyWith({
     String? id,
     String? questionAr,
     String? questionEn,
@@ -74,7 +74,7 @@ class FAQModel {
     DateTime? createdAt,
     int? viewCount,
   }) {
-    return FAQModel(
+    return FaqModel(
       id: id ?? this.id,
       questionAr: questionAr ?? this.questionAr,
       questionEn: questionEn ?? this.questionEn,
@@ -89,7 +89,7 @@ class FAQModel {
   }
 
   @override
-  bool operator ==(Object o) => identical(this, o) || (o is FAQModel && o.id == id);
+  bool operator ==(Object o) => identical(this, o) || (o is FaqModel && o.id == id);
   @override
   int get hashCode => id.hashCode;
 }

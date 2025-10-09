@@ -5,7 +5,7 @@ class AnalyticsService {
   static final List<AnalyticsEvent> _eventBuffer = [];
   static bool _isInitialized = false;
 
-  static void initialize() {
+  static Future<void> initialize() async {
     _isInitialized = true;
     _flushEventBuffer();
     debugPrint('✅ AnalyticsService initialized');
@@ -50,6 +50,7 @@ static void trackScreenPerformance(String screenName, Duration loadTime) {
   );
 }
 
+  // 🗃️ تتبع تحميل البيانات
 static void trackDataLoad(String dataType, int itemCount, String source) {
   trackEvent(
     'data_loaded',
@@ -63,6 +64,8 @@ static void trackDataLoad(String dataType, int itemCount, String source) {
   );
 }
 
+
+  // 👆 تتبع تفاعل المستخدم
 static void trackUserInteraction(String interactionType, String element) {
   trackEvent(
     'user_interaction',
@@ -76,7 +79,7 @@ static void trackUserInteraction(String interactionType, String element) {
 }
 
 
-
+  // ⚙️ تتبع تهيئة المكونات
   static void trackInitialization(String componentName, {bool success = true, String? error}) {
     trackEvent(
       'component_initialized',
@@ -90,6 +93,8 @@ static void trackUserInteraction(String interactionType, String element) {
     );
   }
 
+
+  // 🚨 تتبع الأخطاء
   static void trackError(String operation, dynamic error, StackTrace stackTrace) {
     trackEvent(
       'operation_error',
@@ -109,6 +114,8 @@ static void trackUserInteraction(String interactionType, String element) {
     }
   }
 
+
+  // 📤 إرسال الحدث (محاكاة)
   static void _sendEvent(AnalyticsEvent event) {
     // محاكاة إرسال البيانات (يمكن استبدالها بـ Firebase Analytics أو أي خدمة)
     final message = StringBuffer();
@@ -129,6 +136,9 @@ static void trackUserInteraction(String interactionType, String element) {
     debugPrint(message.toString());
   }
 
+
+
+  // 🧹 إرسال الأحداث المؤجلة بعد التهيئة
   static void _flushEventBuffer() {
 
     _eventBuffer.forEach(_sendEvent);
@@ -136,6 +146,8 @@ static void trackUserInteraction(String interactionType, String element) {
   }
 }
 
+
+/// 🧾 نموذج الحدث التحليلي
 class AnalyticsEvent {
   final String name;
   final Map<String, dynamic> parameters;

@@ -8,7 +8,7 @@ part of 'news_model.dart';
 
 class NewsModelAdapter extends TypeAdapter<NewsModel> {
   @override
-  final int typeId = 4;
+  final int typeId = 1;
 
   @override
   NewsModel read(BinaryReader reader) {

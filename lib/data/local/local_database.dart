@@ -16,8 +16,6 @@ import '/data/models/candidate_model.dart';
 import '/data/models/faq_model.dart';
 import '/data/models/news_model.dart';
 
-// خدمة البيانات الوهمية الاحترافية (تضمن phoneNumber)
-import '/data/mock/mock_data_service.dart';
 
 class LocalDatabase {
   // الصناديق
@@ -51,6 +49,136 @@ class LocalDatabase {
   static Box get newsBox       => _newsBox;
   static Box get officesBox    => _officesBox;
   static bool get useFallbackStorage => _useFallbackStorage;
+
+// أمثلة مساعدة لفتح الصناديق إن لم تكن موجودة لديك بنفس الأسماء
+static const _appDataBoxName = 'app_data';
+static const _candidatesBoxName = 'candidates';
+static const _faqBoxName = 'faqs';
+
+static Future<Box> _openAppData() async => await Hive.openBox(_appDataBoxName);
+static Future<Box> _openCandidates() async => await Hive.openBox(_candidatesBoxName);
+static Future<Box> _openFaqs() async => await Hive.openBox(_faqBoxName);
+static Future<Box> _openNews() async => await Hive.openBox('news');
+static Future<Box> _openOffices() async => await Hive.openBox('offices');
+
+
+// 🧩 نظام إصلاح ذكي ومحترف لصندوق الأخبار — يعمل تلقائياً فقط عند اكتشاف خلل
+static Future<void> migrateAndRepairNewsBox() async {
+  try {
+    developer.log('🩺 Checking integrity of news box...', name: 'MIGRATION');
+
+    if (!await Hive.boxExists('news')) {
+      developer.log('ℹ️ No existing news box found — nothing to migrate', name: 'MIGRATION');
+      return;
+    }
+
+    // نفتح الصندوق مؤقتاً بشكل آمن بدون Adapter
+    final tempBox = await Hive.openBox('news', crashRecovery: true);
+    final dynamic rawData = tempBox.get(_newsKey);
+
+    if (rawData == null || rawData is! List) {
+      developer.log('ℹ️ Empty or invalid news data — skipping repair', name: 'MIGRATION');
+      await tempBox.close();
+      return;
+    }
+
+    final fixedList = <Map<String, dynamic>>[];
+    int correctedCount = 0;
+
+    for (var item in rawData) {
+      if (item is Map) {
+        final map = Map<String, dynamic>.from(item);
+        final publishDate = map['publishDate'] ?? map['publish_date'];
+
+        // 🧠 تصحيح ذكي لجميع الصيغ الممكنة
+        if (publishDate is int) {
+          map['publish_date'] = DateTime.fromMillisecondsSinceEpoch(publishDate).toIso8601String();
+          correctedCount++;
+        } else if (publishDate is DateTime) {
+          map['publish_date'] = publishDate.toIso8601String();
+          correctedCount++;
+        } else if (publishDate is! String || publishDate.toString().isEmpty) {
+          map['publish_date'] = DateTime.now().toIso8601String();
+          correctedCount++;
+        }
+
+        // تصحيح مفاتيح التسمية (من camelCase إلى snake_case)
+        if (map.containsKey('titleAr')) {
+          map['title_ar'] = map.remove('titleAr');
+          correctedCount++;
+        }
+        if (map.containsKey('titleEn')) {
+          map['title_en'] = map.remove('titleEn');
+          correctedCount++;
+        }
+        if (map.containsKey('contentAr')) {
+          map['content_ar'] = map.remove('contentAr');
+          correctedCount++;
+        }
+        if (map.containsKey('contentEn')) {
+          map['content_en'] = map.remove('contentEn');
+          correctedCount++;
+        }
+        if (map.containsKey('imagePath')) {
+          map['image_url'] = map.remove('imagePath');
+          correctedCount++;
+        }
+
+        fixedList.add(map);
+      }
+    }
+
+    // إغلاق القديم
+    await tempBox.close();
+    await Hive.deleteBoxFromDisk('news');
+
+    // إعادة بناء الصندوق بصيغة سليمة
+    final newBox = await Hive.openBox('news');
+    await newBox.put(_newsKey, fixedList);
+    await newBox.close();
+
+    developer.log(
+      '✅ News box migrated successfully ($correctedCount field fixes applied)',
+      name: 'MIGRATION',
+    );
+  } catch (e, stack) {
+    developer.log('❌ Migration failed: $e', name: 'MIGRATION', error: e, stackTrace: stack);
+  }
+}
+
+
+// حفظ قيمة عامة في app_data (مثلاً last_update)
+static Future<void> saveAppData(String key, dynamic value) async {
+  final box = await _openAppData();
+  await box.put(key, value);
+}
+
+
+// مسح المرشحين بالكامل
+static Future<void> clearCandidates() async {
+  final box = await _openCandidates();
+  await box.clear();
+}
+
+static Future<void> clearNews() async {
+  final box = await _openNews();
+  await box.clear();
+}
+
+
+static Future<void> clearOffices() async {
+  final box = await _openOffices();
+  await box.clear();
+}
+
+
+// مسح الأسئلة الشائعة بالكامل
+static Future<void> clearFAQs() async {
+  final box = await _openFaqs();
+  await box.clear();
+}
+
+
 
   static dynamic getAppData(String key) {
     if (!_isInitialized) return null;
@@ -177,11 +305,83 @@ class LocalDatabase {
   static Future<void> saveFAQs(List<dynamic> v) async => _saveList(_faqBox, _faqsKey, v, 'FAQs');
   static List<dynamic>  getFAQs() => _getList(_faqBox, _faqsKey, 'FAQs');
 
-  static Future<void> saveNews(List<dynamic> v) async => _saveList(_newsBox, _newsKey, v, 'News');
-  static List<dynamic>  getNews() => _getList(_newsBox, _newsKey, 'News');
+// 💾 حفظ الأخبار
+static Future<void> saveNews(List<NewsModel> newsList) async {
+  final jsonList = newsList.map((n) => n.toJson()).toList();
+  await _saveList(_newsBox, _newsKey, jsonList, 'News');
+}
 
-  static Future<void> saveOffices(List<dynamic> v) async => _saveList(_officesBox, _officesKey, v, 'Offices');
-  static List<dynamic>  getOffices() => _getList(_officesBox, _officesKey, 'Offices');
+// 📥 جلب الأخبار وتحويلها إلى NewsModel
+// 📥 جلب الأخبار وتحويلها إلى NewsModel — مع تصحيح دائم وتقرير واضح في الـ console
+static Future<List<NewsModel>> getNews() async {
+  final rawList = _getList(_newsBox, _newsKey, 'News');
+  if (rawList.isEmpty) return [];
+
+  bool hasCorrections = false;
+  int fixedCount = 0; // 🧮 عداد التصحيحات
+
+  try {
+    final newsList = rawList.map((e) {
+      final map = Map<String, dynamic>.from(e);
+
+      // 🕒 تصحيح نوع publishDate لو كان int أو غير صالح
+      final publishDate = map['publishDate'] ?? map['publish_date'];
+
+      if (publishDate is int) {
+        map['publish_date'] =
+            DateTime.fromMillisecondsSinceEpoch(publishDate).toIso8601String();
+        hasCorrections = true;
+        fixedCount++;
+      } else if (publishDate is DateTime) {
+        // Hive أحياناً يخزّن DateTime ككائن — نحوله لنص
+        map['publish_date'] = publishDate.toIso8601String();
+        hasCorrections = true;
+        fixedCount++;
+      } else if (publishDate is! String) {
+        // لو غير معروف النوع — نضع وقت حالي آمن
+        map['publish_date'] = DateTime.now().toIso8601String();
+        hasCorrections = true;
+        fixedCount++;
+      }
+
+      return NewsModel.fromJson(map);
+    }).toList();
+
+    // 💾 حفظ النسخة المصحّحة مرة واحدة فقط مع تقرير
+    if (hasCorrections) {
+      developer.log(
+        '♻️ تم اكتشاف بيانات أخبار غير متوافقة — جاري تصحيحها...',
+        name: 'CACHE',
+      );
+      await saveNews(newsList);
+      developer.log(
+        '✅ تمت معالجة $fixedCount من الأخبار القديمة (DateTime mismatch fixed)',
+        name: 'CACHE',
+      );
+    } else {
+      developer.log(
+        '✅ جميع الأخبار بصيغة صحيحة — لا حاجة للتصحيح',
+        name: 'CACHE',
+      );
+    }
+
+    return newsList;
+  } catch (e, stack) {
+    developer.log('⚠️ Error decoding NewsModel list: $e',
+        name: 'CACHE', error: e, stackTrace: stack);
+    return [];
+  }
+}
+
+
+
+static List<OfficeModel> getOffices() {
+  final rawList = _getList(_officesBox, _officesKey, 'Offices');
+  return rawList
+      .map((e) => OfficeModel.fromJson(Map<String, dynamic>.from(e)))
+      .toList();
+}
+
 
   /// تُستخدم إذا احتجت توليد الوهمي يدويًا
   static Future<void> generateMockData({
@@ -190,13 +390,6 @@ class LocalDatabase {
     int faqsCount       = 30,
     int newsCount       = 25,
   }) async {
-    await AdvancedMockService.generateAndSaveMockData(
-      saveToDatabase: true,
-      candidatesCount: candidatesCount,
-      officesCount: officesCount,
-      faqsCount: faqsCount,
-      newsCount: newsCount,
-    );
   }
 
   // ============================
@@ -209,13 +402,7 @@ class LocalDatabase {
     final needNews       = _newsBox.get(_newsKey)         == null;
 
     if (needCandidates || needOffices || needFaqs || needNews) {
-      await AdvancedMockService.generateAndSaveMockData(
-        saveToDatabase: true,
-        candidatesCount: 50,
-        officesCount: 20,
-        faqsCount: 30,
-        newsCount: 25,
-      );
+
       developer.log('💾 Mock data seeded (first run)', name: 'CACHE');
     }
   }
@@ -230,7 +417,7 @@ class LocalDatabase {
       Hive.registerAdapter(OfficeModelAdapter());
       Hive.registerAdapter(CandidateModelAdapter());
       Hive.registerAdapter(NewsModelAdapter());
-      Hive.registerAdapter(FAQModelAdapter());
+      Hive.registerAdapter(FaqModelAdapter());
 
       final boxes = await _openBoxesWithTimeout();
 
@@ -351,6 +538,7 @@ class LocalDatabase {
     }
   }
 
+
   static Future<void> _initializeFallbackStorage() async {
     final sw = Stopwatch()..start();
     try {
@@ -400,6 +588,11 @@ class LocalDatabase {
       PerformanceTracker.track('LocalDatabase_Emergency_Fallback', sw.elapsed);
     }
   }
+
+  // 🌍 واجهة عامة يمكن استدعاؤها من main.dart
+static Future<void> emergencyFallbackInitialization([dynamic error]) async {
+  return await _emergencyFallbackInitialization(error);
+}
 
   // ============================
   //   Generic save/get + fallback

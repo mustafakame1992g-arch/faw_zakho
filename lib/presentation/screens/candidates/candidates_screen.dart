@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '/core/services/analytics_service.dart';
 import '/data/local/local_database.dart';
-import '/data/mock/mock_data_service.dart' as mock_service;
 import '/core/providers/connectivity_provider.dart';
 import '/presentation/screens/candidates/widgets/candidate_card.dart';
 
@@ -53,7 +52,7 @@ class _CandidatesScreenState extends State<CandidatesScreen> {
 
       // إذا لا يوجد بيانات محلية، استخدام Mock Data
       if (!connectivity.isOnline) {
-        await _loadMockData();
+        
         return;
       }
 
@@ -61,7 +60,7 @@ class _CandidatesScreenState extends State<CandidatesScreen> {
       await Future.delayed(const Duration(seconds: 2));
       
       // إذا فشل التحميل، استخدام Mock Data كحل بديل
-      await _loadMockData();
+     
 
     } catch (e) {
       AnalyticsService.trackError('load_candidates', e, StackTrace.current);
@@ -72,25 +71,7 @@ class _CandidatesScreenState extends State<CandidatesScreen> {
     }
   }
 
-  Future<void> _loadMockData() async {
-    try {
-      final mockData = await mock_service.AdvancedMockService.generateAndSaveMockData(
-        candidatesCount: 15,
-        saveToDatabase: true,
-      );
-      
-      setState(() {
-        _candidates = mockData['candidates'] ?? [];
-        _isLoading = false;
-        _usingMockData = true;
-      });
-    } catch (e) {
-      setState(() {
-        _error = 'فشل تحميل البيانات التجريبية';
-        _isLoading = false;
-      });
-    }
-  }
+  
 
   @override
   Widget build(BuildContext context) {
@@ -136,7 +117,7 @@ class _CandidatesScreenState extends State<CandidatesScreen> {
             const Text('لا يوجد مرشحين متاحين حالياً'),
             const SizedBox(height: 8),
             ElevatedButton(
-              onPressed: _loadMockData,
+              onPressed: (){},
               child: const Text('تحميل بيانات تجريبية'),
             ),
           ],

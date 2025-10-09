@@ -8,14 +8,14 @@ class SecureStorageManager {
   static late final IV _iv;
 
   // مفاتيح التخزين الآمن
-  static const String _encryptionKeyKey = 'app_encryption_key';
-  static const String _encryptionIvKey = 'app_encryption_iv';
+  //static const String _encryptionKeyKey = 'app_encryption_key';
+  //static const String _encryptionIvKey = 'app_encryption_iv';
   
   // مفاتيح البيانات الحساسة
   static const String _adMobAppIdKey = 'encrypted_admob_app_id';
   static const String _adMobBannerIdKey = 'encrypted_admob_banner_id';
-  static const String _apiKeyKey = 'encrypted_api_key';
-  static const String _syncTokenKey = 'encrypted_sync_token';
+  //static const String _apiKeyKey = 'encrypted_api_key';
+  //static const String _syncTokenKey = 'encrypted_sync_token';
 
   static Future<void> init() async {
     await _initializeEncryption();

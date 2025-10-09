@@ -117,7 +117,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _preloadNews() async {
     try {
-      final news = LocalDatabase.getNews();
+      final news = await LocalDatabase.getNews();
       if (news.isEmpty) {
         developer.log('Generating mock news...', name: 'DATA');
       }
@@ -360,14 +360,21 @@ Widget _buildWelcomeMessage(BuildContext context) {
         badgeCount: _getFAQsCount(),
         context: context,
       ),
-      _buildSmartCategoryCard(
-        title: context.settings, // ✅ إصلاح: استخدام الترجمة
-        icon: Icons.settings,
-        color: Colors.blue,
-        category: 'settings',
-        badgeCount: _getNewsCount(),
-        context: context,
-      ),
+      FutureBuilder<int>(
+  future: _getNewsCount(),
+  builder: (context, snapshot) {
+    final count = snapshot.data ?? 0;
+    return _buildSmartCategoryCard(
+      title: context.settings,
+      icon: Icons.settings,
+      color: Colors.blue,
+      category: 'settings',
+      badgeCount: count,
+      context: context,
+    );
+  },
+),
+
     ],
   );
 }
@@ -465,6 +472,9 @@ Widget _buildWelcomeMessage(BuildContext context) {
   int _getCandidatesCount() => LocalDatabase.getCandidates().length;
   int _getOfficesCount() => LocalDatabase.getOffices().length;
   int _getFAQsCount() => LocalDatabase.getFAQs().length;
-  int _getNewsCount() => LocalDatabase.getNews().length;
-}
+Future<int> _getNewsCount() async {
+  final news = await LocalDatabase.getNews();
+  return news.length;
+}}
+
 

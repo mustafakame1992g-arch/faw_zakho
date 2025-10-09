@@ -4,7 +4,6 @@ import 'package:al_faw_zakho/data/local/local_database.dart';
 import 'package:al_faw_zakho/presentation/widgets/error_screen.dart';
 import 'package:al_faw_zakho/presentation/widgets/loading_screen.dart';
 import 'package:flutter/material.dart';
-import '/data/mock/mock_data_service.dart' as mock_service;
 
 class OfficesScreen extends StatefulWidget {
   const OfficesScreen({super.key});
@@ -43,7 +42,7 @@ class _OfficesScreenState extends State<OfficesScreen> {
         return;
       }
 
-      await _loadMockData();
+      //await _loadMockData();
 
     } catch (e) {
       setState(() {
@@ -53,25 +52,9 @@ class _OfficesScreenState extends State<OfficesScreen> {
     }
   }
 
-  Future<void> _loadMockData() async {
-    try {
-      final mockData = await mock_service.AdvancedMockService.generateAndSaveMockData(
-        officesCount: 8,
-        saveToDatabase: true,
-      );
+
       
-      setState(() {
-        _offices = mockData['offices'] ?? [];
-        _isLoading = false;
-        //_usingMockData = true;
-      });
-    } catch (e) {
-      setState(() {
-        _error = 'فشل تحميل البيانات التجريبية';
-        _isLoading = false;
-      });
-    }
-  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -132,7 +115,7 @@ class _OfficesScreenState extends State<OfficesScreen> {
           const Text('لا توجد مكاتب متاحة'),
           const SizedBox(height: 8),
           ElevatedButton(
-            onPressed: _loadMockData,
+            onPressed: (){},
             child: const Text('تحميل بيانات تجريبية'),
           ),
         ],

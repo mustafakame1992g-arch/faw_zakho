@@ -3,7 +3,7 @@ import 'package:hive/hive.dart';
 part 'news_model.g.dart';
 
 /// 📰 NewsModel (ar/en only)
-@HiveType(typeId: 4)
+@HiveType(typeId: 1)
 class NewsModel {
   @HiveField(0)  final String id;
   @HiveField(1)  final String titleAr;
@@ -19,6 +19,7 @@ class NewsModel {
   @HiveField(10) final int viewCount;
 
   const NewsModel({
+    
     required this.id,
     required this.titleAr,
     required this.titleEn,
@@ -66,6 +67,7 @@ class NewsModel {
   String getContent(String code) => code == 'en' ? contentEn : contentAr;
 
   NewsModel copyWith({
+    
     String? id,
     String? titleAr,
     String? titleEn,
