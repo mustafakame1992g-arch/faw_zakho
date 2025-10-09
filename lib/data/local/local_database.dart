@@ -15,6 +15,7 @@ import '/data/models/office_model.dart';
 import '/data/models/candidate_model.dart';
 import '/data/models/faq_model.dart';
 import '/data/models/news_model.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 
 class LocalDatabase {
@@ -85,7 +86,7 @@ static Future<void> migrateAndRepairNewsBox() async {
     final fixedList = <Map<String, dynamic>>[];
     int correctedCount = 0;
 
-    for (var item in rawData) {
+    for (final item in rawData) {
       if (item is Map) {
         final map = Map<String, dynamic>.from(item);
         final publishDate = map['publishDate'] ?? map['publish_date'];
@@ -145,6 +146,7 @@ static Future<void> migrateAndRepairNewsBox() async {
     developer.log('❌ Migration failed: $e', name: 'MIGRATION', error: e, stackTrace: stack);
   }
 }
+
 
 
 // حفظ قيمة عامة في app_data (مثلاً last_update)
@@ -300,7 +302,52 @@ static Future<void> clearFAQs() async {
 
   // واجهة موحّدة للحفظ/الجلب مع fallback
   static Future<void> saveCandidates(List<dynamic> v) async => _saveList(_candidatesBox, _candidatesKey, v, 'Candidates');
-  static List<dynamic>  getCandidates() => _getList(_candidatesBox, _candidatesKey, 'Candidates');
+  
+
+// 📥 جلب المرشحين وتحويلهم إلى CandidateModel بشكل آمن
+static List<CandidateModel> getCandidates() {
+  final rawList = _getList(_candidatesBox, _candidatesKey, 'Candidates');
+  if (rawList.isEmpty) return [];
+
+  final List<CandidateModel> candidates = [];
+  int fixedCount = 0;
+
+  for (final e in rawList) {
+    try {
+      // لو العنصر فعلاً كائن CandidateModel
+      if (e is CandidateModel) {
+        candidates.add(e);
+      } 
+      // لو العنصر Map (كما في fallback أو JSON)
+      else if (e is Map) {
+        final map = Map<String, dynamic>.from(e);
+
+        // إصلاحات هيكلية ذكية (لضمان وجود province و fullNameAr)
+        map['province'] ??= 'غير محدد';
+        map['fullNameAr'] ??= '${map['nameAr'] ?? ''} ${map['nicknameAr'] ?? ''}'.trim();
+
+        candidates.add(CandidateModel.fromJson(map));
+        fixedCount++;
+      }
+    } catch (err) {
+      developer.log('⚠️ تجاهل سجل مرشح تالف: $err', name: 'CACHE');
+    }
+  }
+
+  if (fixedCount > 0) {
+    developer.log('♻️ تم إصلاح وتحويل $fixedCount من سجلات المرشحين القديمة', name: 'CACHE');
+    saveCandidates(candidates.map((c) => c.toJson()).toList());
+  }
+
+  AnalyticsService.trackEvent('Candidates_Retrieved', parameters: {
+    'count': candidates.length,
+    'storage_type': _useFallbackStorage ? 'fallback' : 'hive',
+  });
+
+  developer.log('✅ تم تحميل ${candidates.length} مرشح بنجاح', name: 'CACHE');
+  return candidates;
+}
+
 
   static Future<void> saveFAQs(List<dynamic> v) async => _saveList(_faqBox, _faqsKey, v, 'FAQs');
   static List<dynamic>  getFAQs() => _getList(_faqBox, _faqsKey, 'FAQs');
@@ -312,33 +359,31 @@ static Future<void> saveNews(List<NewsModel> newsList) async {
 }
 
 // 📥 جلب الأخبار وتحويلها إلى NewsModel
-// 📥 جلب الأخبار وتحويلها إلى NewsModel — مع تصحيح دائم وتقرير واضح في الـ console
 static Future<List<NewsModel>> getNews() async {
   final rawList = _getList(_newsBox, _newsKey, 'News');
   if (rawList.isEmpty) return [];
 
   bool hasCorrections = false;
-  int fixedCount = 0; // 🧮 عداد التصحيحات
+  int fixedCount = 0;
 
   try {
     final newsList = rawList.map((e) {
       final map = Map<String, dynamic>.from(e);
 
-      // 🕒 تصحيح نوع publishDate لو كان int أو غير صالح
-      final publishDate = map['publishDate'] ?? map['publish_date'];
+      var publishDate = map['publishDate'] ?? map['publish_date'];
 
+      // 🧠 توحيد الصيغ الثلاث: int, DateTime, String
       if (publishDate is int) {
-        map['publish_date'] =
+        publishDate =
             DateTime.fromMillisecondsSinceEpoch(publishDate).toIso8601String();
+        map['publish_date'] = publishDate;
         hasCorrections = true;
         fixedCount++;
       } else if (publishDate is DateTime) {
-        // Hive أحياناً يخزّن DateTime ككائن — نحوله لنص
         map['publish_date'] = publishDate.toIso8601String();
         hasCorrections = true;
         fixedCount++;
-      } else if (publishDate is! String) {
-        // لو غير معروف النوع — نضع وقت حالي آمن
+      } else if (publishDate is! String || publishDate.isEmpty) {
         map['publish_date'] = DateTime.now().toIso8601String();
         hasCorrections = true;
         fixedCount++;
@@ -347,27 +392,19 @@ static Future<List<NewsModel>> getNews() async {
       return NewsModel.fromJson(map);
     }).toList();
 
-    // 💾 حفظ النسخة المصحّحة مرة واحدة فقط مع تقرير
     if (hasCorrections) {
       developer.log(
-        '♻️ تم اكتشاف بيانات أخبار غير متوافقة — جاري تصحيحها...',
+        '♻️ تم إصلاح $fixedCount من سجلات الأخبار القديمة (تصحيح نوع publish_date)',
         name: 'CACHE',
       );
       await saveNews(newsList);
-      developer.log(
-        '✅ تمت معالجة $fixedCount من الأخبار القديمة (DateTime mismatch fixed)',
-        name: 'CACHE',
-      );
     } else {
-      developer.log(
-        '✅ جميع الأخبار بصيغة صحيحة — لا حاجة للتصحيح',
-        name: 'CACHE',
-      );
+      developer.log('✅ جميع الأخبار بصيغة صحيحة ولا حاجة للإصلاح', name: 'CACHE');
     }
 
     return newsList;
   } catch (e, stack) {
-    developer.log('⚠️ Error decoding NewsModel list: $e',
+    developer.log('⚠️ فشل قراءة الأخبار: $e',
         name: 'CACHE', error: e, stackTrace: stack);
     return [];
   }
@@ -395,17 +432,74 @@ static List<OfficeModel> getOffices() {
   // ============================
   //     Internal helpers
   // ============================
-  static Future<void> _seedIfEmpty() async {
+// 🧩 تهيئة البيانات الحقيقية من ملفات JSON عند أول تشغيل فقط
+static Future<void> _seedIfEmpty() async {
+  
+  try {
     final needCandidates = _candidatesBox.get(_candidatesKey) == null;
     final needOffices    = _officesBox.get(_officesKey)   == null;
     final needFaqs       = _faqBox.get(_faqsKey)          == null;
     final needNews       = _newsBox.get(_newsKey)         == null;
 
-    if (needCandidates || needOffices || needFaqs || needNews) {
-
-      developer.log('💾 Mock data seeded (first run)', name: 'CACHE');
+    // لا تعمل أي تحميل إن كانت الصناديق تحتوي بيانات بالفعل
+    if (!(needCandidates || needOffices || needFaqs || needNews)) {
+      developer.log('✅ جميع الصناديق تحتوي بيانات - لا حاجة للتهيئة', name: 'SEED');
+      return;
     }
+
+    developer.log('📦 بدء تهيئة البيانات الحقيقية من ملفات JSON', name: 'SEED');
+
+    // -----------------------
+    // تحميل الملفات من assets
+    // -----------------------
+    Future<List<dynamic>> loadJson(String path) async {
+      try {
+        final jsonString = await rootBundle.loadString(path);
+        final data = json.decode(jsonString);
+        if (data is List && data.isNotEmpty) {
+          developer.log('✅ تم تحميل ${data.length} عنصر من $path', name: 'SEED');
+          return data;
+        }
+      } catch (e) {
+        developer.log('⚠️ فشل تحميل $path: $e', name: 'SEED');
+      }
+      return [];
+    }
+
+    // تحميل البيانات المطلوبة فعلاً فقط
+    if (needCandidates) {
+      final list = await loadJson('assets/data/candidates.json');
+      if (list.isNotEmpty) await saveCandidates(list);
+    }
+
+    if (needOffices) {
+      final list = await loadJson('assets/data/offices.json');
+      if (list.isNotEmpty) await _saveList(_officesBox, _officesKey, list, 'Offices');
+    }
+
+    if (needFaqs) {
+      final list = await loadJson('assets/data/faqs.json');
+      if (list.isNotEmpty) await saveFAQs(list);
+    }
+
+    if (needNews) {
+      final list = await loadJson('assets/data/news.json');
+      if (list.isNotEmpty) {
+        await saveNews(
+        list.map((e) => NewsModel.fromJson(Map<String, dynamic>.from(e))).toList(),
+      );
+      }
+    }
+
+    developer.log('✅ تم تهيئة قاعدة البيانات من الملفات الحقيقية بنجاح', name: 'SEED');
+    AnalyticsService.trackEvent('Seed_RealData_Success');
+  } catch (e, stack) {
+    developer.log('❌ فشل تهيئة البيانات الحقيقية: $e', name: 'SEED', error: e, stackTrace: stack);
+    AnalyticsService.trackEvent('Seed_RealData_Failed', parameters: {'error': e.toString()});
   }
+}
+
+
 
   static Future<void> _initializeHiveWithImprovements() async {
     final sw = Stopwatch()..start();
@@ -418,7 +512,9 @@ static List<OfficeModel> getOffices() {
       Hive.registerAdapter(CandidateModelAdapter());
       Hive.registerAdapter(NewsModelAdapter());
       Hive.registerAdapter(FaqModelAdapter());
-
+// await Hive.deleteBoxFromDisk('news');
+// developer.log('🧹 Deleted old news box (force reset)', name: 'MIGRATION');
+await migrateAndRepairNewsBox();
       final boxes = await _openBoxesWithTimeout();
 
       _appBox        = boxes[0];

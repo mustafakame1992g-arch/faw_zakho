@@ -60,7 +60,6 @@ class LiveDataUpdater {
     try {
       developer.log('[LiveDataUpdater] Performing live update...', name: 'LIVE');
       
-      // TODO: إضافة منطق التحديث الحقيقي هنا
       // - تحديث بيانات المرشحين
       // - التحقق من الأخبار الجديدة
       // - تحديث الإحصاءات

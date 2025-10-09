@@ -65,7 +65,7 @@ flutter:
   assets:
     - assets/images/logo.png
     - assets/images/candidates/
-    - assets/data/                     # سنضيف JSON حقيقي هنا
+    - assets/data/candidates.json                   # سنضيف JSON حقيقي هنا
 
   fonts:
    - family: Tajawal

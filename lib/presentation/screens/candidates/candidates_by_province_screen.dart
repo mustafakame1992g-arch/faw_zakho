@@ -6,6 +6,7 @@ import '/core/services/analytics_service.dart';
 import '/data/local/local_database.dart';
 import '/data/models/candidate_model.dart';
 import '/presentation/screens/candidates/candidate_details_screen.dart';
+import 'dart:developer' as developer;
 
 class CandidatesByProvinceScreen extends StatefulWidget {
   final String province;
@@ -40,59 +41,50 @@ class _CandidatesByProvinceScreenState extends State<CandidatesByProvinceScreen>
         _error = null;
       });
 
-      // محاولة جلب المرشحين من قاعدة البيانات المحلية
-      final allCandidates = LocalDatabase.getCandidates();
-      
-      // تصفية المرشحين حسب المحافظة
-      final provinceCandidates = allCandidates.where((candidate) {
-        return candidate.province == widget.province;
-      }).toList();
+      final List<dynamic> rawCandidates =
+          List<dynamic>.from(LocalDatabase.getCandidates());
 
-      // إذا لم يكن هناك مرشحين، نستخدم بيانات وهمية
-      if (provinceCandidates.isEmpty) {
-        _candidates = _generateMockCandidates();
-      } else {
-        // نأخذ أول 5 مرشحين فقط
-        _candidates = provinceCandidates.take(5).cast<CandidateModel>().toList();
+      final String provinceKey = widget.province.trim();
+      final List<CandidateModel> all = [];
+
+      for (final e in rawCandidates) {
+        CandidateModel? c;
+
+        if (e is CandidateModel) {
+          c = e;
+        } else if (e is Map<String, dynamic>) {
+          c = CandidateModel.fromJson(e);
+        } else if (e is Map) {
+          c = CandidateModel.fromJson(Map<String, dynamic>.from(e));
+        }
+
+        if (c != null && c.province.trim() == provinceKey) {
+          all.add(c);
+        }
       }
 
-      setState(() {
-        _isLoading = false;
-      });
+      _candidates = all.take(10).toList(); // عرض أول 10 مرشحين كحد أعلى
 
-    } catch (e) {
-      AnalyticsService.trackError('load_candidates_by_province', e, StackTrace.current);
+      developer.log(
+        '✅ Loaded ${_candidates.length} candidate(s) for $provinceKey',
+        name: 'CANDIDATES',
+      );
+
+      setState(() => _isLoading = false);
+    } catch (e, stack) {
+      AnalyticsService.trackError('load_candidates_by_province', e, stack);
+      developer.log(
+        '❌ فشل تحميل المرشحين: $e',
+        name: 'CANDIDATES',
+        error: e,
+        stackTrace: stack,
+      );
       setState(() {
         _isLoading = false;
         _error = 'فشل تحميل مرشحي المحافظة';
-        _candidates = _generateMockCandidates(); // استخدام بيانات وهمية كبديل
+        _candidates = [];
       });
     }
-  }
-
-  List<CandidateModel> _generateMockCandidates() {
-    // توليد 5 مرشحين وهميين للمحافظة
-    return List.generate(5, (index) {
-      final candidateNumber = index + 1;
-      return CandidateModel(
-        id: 'mock_${widget.province}_$candidateNumber',
-        nameAr: ' $candidateNumber ${widget.province}',
-        nameEn: 'Candidate $candidateNumber/ المرشح ${widget.province}',
-        nicknameAr: 'لقب $candidateNumber',
-        nicknameEn: 'Nickname $candidateNumber',
-        positionAr: 'مرشح عن ${widget.province}',
-        positionEn: 'Candidate for ${widget.province}',
-        bioAr: 'سيرة ذاتية مفصلة للمرشح $candidateNumber من محافظة ${widget.province}. '
-              'يتمتع بخبرة واسعة في المجال السياسي والخدمة المجتمعية ويحمل شهادات متقدمة في إدارة الأعمال.',
-        bioEn: 'Detailed biography for candidate $candidateNumber from ${widget.province} province. '
-              'Extensive experience in political and community service with advanced degrees in business administration.',
-        imagePath: 'assets/images/candidates/default.jpg',
-        phoneNumber: '0780${1000000 + candidateNumber}',
-        province: widget.province,
-        createdAt: DateTime.now().subtract(Duration(days: candidateNumber * 30)),
-        updatedAt: DateTime.now(),
-      );
-    });
   }
 
   @override
@@ -102,7 +94,7 @@ class _CandidatesByProvinceScreenState extends State<CandidatesByProvinceScreen>
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            const Text(
               'تجمع الفاو زاخو',
               style: TextStyle(
                 fontSize: 16,
@@ -114,8 +106,7 @@ class _CandidatesByProvinceScreenState extends State<CandidatesByProvinceScreen>
               widget.province,
               style: TextStyle(
                 fontSize: 14,
-                color: Colors.white.withValues(alpha: 0.3),
-                //withOpacity(0.9),
+                color: Colors.white.withValues(alpha: 0.7),
               ),
             ),
           ],
@@ -133,6 +124,62 @@ class _CandidatesByProvinceScreenState extends State<CandidatesByProvinceScreen>
     );
   }
 
+  Widget _buildHeader() {
+    final count = _candidates.length;
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.all(16),
+decoration: BoxDecoration(
+  color: const Color(0xFFF4F4F4), // رمادي فاتح جداً قريب للون الخلفية
+  borderRadius: BorderRadius.circular(12),
+  border: Border.all(color: const Color(0xFF555555), width: 1.2),
+),
+child: Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    Image.asset(
+            'assets/images/logo.png',
+            height: 60,
+            fit: BoxFit.contain,
+            color: Colors.black87, // يعطي تأثير موحد مع النص الأسود
+          ),
+          const SizedBox(height: 12),
+
+          // 🗳️ العنوان الرئيسي
+          const Text(
+            '🗳️ مرشحونا في المحافظة',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF222222),
+            ),
+          ),
+    const SizedBox(height: 4),
+    Text(
+      'جميعهم دخلو باسم تجمع الفاو زاخو وعددهم $count',
+      style: const TextStyle(
+        fontSize: 14,
+        color: Color(0xFF555555), // رمادي غامق للنص الثانوي
+      ),
+       textAlign: TextAlign.center,
+          ),
+
+          const SizedBox(height: 8),
+
+          // 🏙️ المحافظة
+          Text(
+            'محافظة ${widget.province}',
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF333333),
+    ),),
+  ],
+),
+
+    );
+  }
+
   Widget _buildErrorState() {
     return Center(
       child: Column(
@@ -141,7 +188,7 @@ class _CandidatesByProvinceScreenState extends State<CandidatesByProvinceScreen>
           const Icon(Icons.error_outline, size: 64, color: Colors.red),
           const SizedBox(height: 16),
           Text(
-            _error!,
+            _error ?? 'حدث خطأ غير متوقع',
             style: const TextStyle(fontSize: 16, color: Colors.red),
             textAlign: TextAlign.center,
           ),
@@ -173,10 +220,11 @@ class _CandidatesByProvinceScreenState extends State<CandidatesByProvinceScreen>
 
   Widget _buildCandidatesList() {
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: _candidates.length,
+      padding: const EdgeInsets.only(bottom: 16),
+      itemCount: _candidates.length + 1,
       itemBuilder: (context, index) {
-        final candidate = _candidates[index];
+        if (index == 0) return _buildHeader(); // الترويسة أول عنصر
+        final candidate = _candidates[index - 1];
         return _CandidateCard(
           candidate: candidate,
           index: index,
@@ -211,9 +259,7 @@ class _CandidateCard extends StatelessWidget {
     final currentLanguage = languageProvider.languageCode;
 
     return Card(
-      margin: EdgeInsets.only(
-        bottom: index == 4 ? 0 : 12, // لا توجد مسافة أسفل آخر عنصر
-      ),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       elevation: 2,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
