@@ -1,6 +1,7 @@
 // lib/presentation/screens/candidates/candidate_details_screen.dart
 import 'package:al_faw_zakho/core/providers/language_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '/core/localization/app_localizations.dart';
 import '/core/services/analytics_service.dart';
@@ -19,6 +20,7 @@ class CandidateDetailsScreen extends StatelessWidget {
     final languageProvider = Provider.of<LanguageProvider>(context);
     final currentLanguage = languageProvider.languageCode;
 
+    // تتبع التحليلات
     AnalyticsService.trackEvent('candidate_details_opened', parameters: {
       'candidate_id': candidate.id,
       'candidate_name': candidate.nameAr,
@@ -36,59 +38,55 @@ class CandidateDetailsScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // صورة المرشح
-            _buildCandidateImage(),
+            _buildCandidatePhoto(context),
             const SizedBox(height: 24),
-            
-            // الاسم الثلاثي
+
             _buildCandidateName(currentLanguage),
-            const SizedBox(height: 12),
-            
-            // اللقب
-            _buildCandidateNickname(currentLanguage),
-            const SizedBox(height: 24),
-            
-            // السيرة الذاتية
+            const SizedBox(height: 16),
+
+           _buildCandidateNickname(currentLanguage),
+           const SizedBox(height: 24),
+
             _buildCandidateBio(currentLanguage),
             const SizedBox(height: 24),
-            
-            // رقم الموبايل
-            _buildCandidatePhone(),
+
+            _buildCandidatePhone(context),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildCandidateImage() {
-    return Container(
-      width: 150,
-      height: 150,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: Colors.blue.shade100,
-        border: Border.all(
-          color: Colors.blue.shade300,
-          width: 4,
+  // 🖼️ صورة المرشح
+  Widget _buildCandidatePhoto(BuildContext context) {
+    final path = candidate.imagePath.trim();
+    final borderRadius = BorderRadius.circular(12);
+
+    Widget image;
+    if (path.isNotEmpty && path.startsWith('http')) {
+      image = Image.network(path, height: 300, width: double.infinity, fit: BoxFit.cover);
+    } else if (path.isNotEmpty) {
+      image = Image.asset(path, height: 200, width: double.infinity, fit: BoxFit.contain);
+    } else {
+      image = Image.asset('assets/images/logo.png',
+          height: 100, width: 100, fit: BoxFit.contain);
+    }
+
+    return ClipRRect(
+      borderRadius: borderRadius,
+      child: Container(
+        decoration: BoxDecoration(
+          //border: Border.all(color: Colors.blue.shade200, width: 2),
+          boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
+
+          borderRadius: borderRadius,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.blue.shade200.
-            //withOpacity(0.3),
-            withValues(alpha: 0.3),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Icon(
-        Icons.person,
-        size: 60,
-        color: Colors.blue.shade700,
+        child: image,
       ),
     );
   }
 
+  // 📛 الاسم الثلاثي
   Widget _buildCandidateName(String languageCode) {
     return Column(
       children: [
@@ -122,6 +120,7 @@ class CandidateDetailsScreen extends StatelessWidget {
     );
   }
 
+  // 🏷️ اللقب
   Widget _buildCandidateNickname(String languageCode) {
     return Column(
       children: [
@@ -144,7 +143,7 @@ class CandidateDetailsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'اللقب',
+          'معلومات يوم الانتخاب',
           style: TextStyle(
             fontSize: 14,
             color: Colors.grey.shade600,
@@ -155,17 +154,14 @@ class CandidateDetailsScreen extends StatelessWidget {
     );
   }
 
+  // 📜 السيرة الذاتية
   Widget _buildCandidateBio(String languageCode) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Icon(
-              Icons.description,
-              color: Colors.orange.shade700,
-              size: 20,
-            ),
+            Icon(Icons.description, color: Colors.orange.shade700, size: 20),
             const SizedBox(width: 8),
             Text(
               'السيرة الذاتية',
@@ -188,11 +184,7 @@ class CandidateDetailsScreen extends StatelessWidget {
           ),
           child: Text(
             languageCode == 'en' ? candidate.bioEn : candidate.bioAr,
-            style: TextStyle(
-              fontSize: 16,
-              height: 1.6,
-              color: Colors.grey.shade700,
-            ),
+            style: TextStyle(fontSize: 16, height: 1.6, color: Colors.grey.shade700),
             textAlign: TextAlign.justify,
           ),
         ),
@@ -200,17 +192,16 @@ class CandidateDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCandidatePhone() {
-    return Column(
+  // 📞 رقم الهاتف (عرض فقط + نسخ عند النقر)
+  Widget _buildCandidatePhone(BuildContext context) {
+    final phone = candidate.phoneNumber.trim();
+    if (phone.isEmpty) return const SizedBox.shrink();
+ return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Icon(
-              Icons.phone,
-              color: Colors.red.shade700,
-              size: 20,
-            ),
+            Icon(Icons.phone, color: Colors.red.shade700, size: 20),
             const SizedBox(width: 8),
             Text(
               'رقم الموبايل',
@@ -223,50 +214,61 @@ class CandidateDetailsScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.red.shade50,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.red.shade200),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                Icons.phone_android,
-                color: Colors.red.shade700,
-                size: 24,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  candidate.phoneNumber,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.red.shade700,
+        GestureDetector(
+          onTap: () => _copyPhoneNumber(context, phone),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.red.shade50,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.red.shade200),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.phone_android, color: Colors.red.shade700, size: 24),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    phone,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.red.shade700,
+                    ),
                   ),
                 ),
-              ),
-              IconButton(
-                icon: Icon(
-                  Icons.phone_forwarded,
+                Icon(
+                  Icons.content_copy,
                   color: Colors.red.shade700,
-                  size: 28,
+                  size: 24,
                 ),
-                onPressed: () {
-                  AnalyticsService.trackEvent('candidate_phone_clicked', parameters: {
-                    'candidate_id': candidate.id,
-                    'phone_number': candidate.phoneNumber,
-                  });
-                  // يمكن إضافة وظيفة الاتصال هنا لاحقاً
-                },
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],
     );
   }
+
+  void _copyPhoneNumber(BuildContext context, String phone) async {
+    try {
+      await Clipboard.setData(ClipboardData(text: phone));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('📋 تم نسخ رقم الموبايل: $phone'),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      AnalyticsService.trackEvent('candidate_phone_copied', parameters: {
+        'candidate_id': candidate.id,
+        'phone_number': phone,
+      });
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('❌ فشل في نسخ الرقم')),
+      );
+    }
+  }
+    
 }

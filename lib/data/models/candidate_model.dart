@@ -19,6 +19,8 @@ class CandidateModel extends Equatable {
   @HiveField(11) final String province;
   @HiveField(12) final DateTime createdAt;
   @HiveField(13) final DateTime updatedAt;
+  @HiveField(14) final String? listName;
+  @HiveField(15) final String? listLogo;
 
   const CandidateModel({
     required this.id,
@@ -35,6 +37,9 @@ class CandidateModel extends Equatable {
     required this.province,
     required this.createdAt,
     required this.updatedAt,
+   this.listName,
+   this.listLogo,
+
   });
 
   // JSON serialization
@@ -53,6 +58,8 @@ class CandidateModel extends Equatable {
     'province': province,
     'createdAt': createdAt.toIso8601String(),
     'updatedAt': updatedAt.toIso8601String(),
+    'listName': listName,
+    'listLogo': listLogo,
   };
 
   factory CandidateModel.fromJson(Map<String, dynamic> json) {
@@ -81,6 +88,9 @@ class CandidateModel extends Equatable {
       province: parseString(json['province']),
       createdAt: parseDateTime(json['createdAt']),
       updatedAt: parseDateTime(json['updatedAt']),
+      listName: json['listName'] == null ? null : parseString(json['listName']),
+      listLogo: json['listLogo'] == null ? null : parseString(json['listLogo']),
+
     );
   }
 
@@ -123,6 +133,8 @@ class CandidateModel extends Equatable {
     String? province,
     DateTime? createdAt,
     DateTime? updatedAt,
+    String? listName,
+    String? listLogo,
   }) {
     return CandidateModel(
       id: id ?? this.id,
@@ -139,6 +151,8 @@ class CandidateModel extends Equatable {
       province: province ?? this.province,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      listName: listName ?? this.listName,
+      listLogo: listLogo ?? this.listLogo,
     );
   }
 
@@ -146,9 +160,10 @@ class CandidateModel extends Equatable {
   List<Object?> get props => [
     id, nameAr, nameEn, nicknameAr, nicknameEn,
     positionAr, positionEn, bioAr, bioEn, imagePath,
-    phoneNumber, province, createdAt, updatedAt
+    phoneNumber, province, createdAt, updatedAt,
+    listName, listLogo,
   ];
 
   @override
-  String toString() => 'CandidateModel($id, $nameAr/$nameEn, $province)';
+  String toString() => 'CandidateModel($id, $nameAr/$nameEn, $province, list=$listName)';
 }
