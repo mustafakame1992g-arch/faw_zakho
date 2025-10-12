@@ -1,9 +1,10 @@
+import 'package:al_faw_zakho/data/repositories/faq_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '/data/local/local_database.dart';
 import '/data/models/faq_model.dart';
 import '/core/providers/language_provider.dart';
 import '/core/services/analytics_service.dart';
+import 'dart:developer' as developer;
 
 class FAQScreen extends StatefulWidget {
   const FAQScreen({super.key});
@@ -38,20 +39,42 @@ class _FAQScreenState extends State<FAQScreen> with SingleTickerProviderStateMix
 
   Future<List<FaqModel>> _fetchFAQs() async {
     try {
-      await Future.delayed(const Duration(milliseconds: 300));
-      final faqs = LocalDatabase.getFAQsTyped();
-      
-      for (final faq in faqs) {
-        if (faq.questionAr.isEmpty || faq.questionEn.isEmpty) {
-          throw Exception('بيانات الأسئلة غير مكتملة');
-        }
+      await Future.delayed(const Duration(milliseconds: 250));
+      final repo = FAQRepositoryImpl();
+      await repo.initialize(); // ✅ يفتح الصندوق مرة واحدة
+      final faqs = await repo.getFAQs();      
+      final valid = faqs.where((f) =>
+       f.questionAr.trim().isNotEmpty &&
+       //f.questionEn.trim().isNotEmpty &&
+       f.answerAr.trim().isNotEmpty  
+     //  f.answerEn.trim().isNotEmpty
+      ).toList();
+
+      /* if (valid.isEmpty) {
+         throw Exception('لم يتم العثور على أسئلة صالحة للعرض. تحقق من مفاتيح JSON.');
       }
+
+      return valid;
       
-      return faqs;
     } catch (e) {
       throw Exception('فشل في تحميل الأسئلة الشائعة: ${e.toString()}');
     }
+  }*/
+
+
+  if (valid.isEmpty) {
+      developer.log('⚠️ ملف faqs.json تم تحميله لكن فارغ أو المفاتيح غير متطابقة', name: 'FAQ_SCREEN');
+      throw Exception('لم يتم العثور على أسئلة صالحة للعرض. تحقق من JSON أو المفاتيح.');
+    }
+
+    developer.log('✅ Loaded ${valid.length} FAQs into screen', name: 'FAQ_SCREEN');
+    return valid;
+  } catch (e, st) {
+    developer.log('❌ Error loading FAQs: $e', name: 'FAQ_SCREEN', error: e, stackTrace: st);
+    throw Exception('فشل في تحميل الأسئلة الشائعة: ${e.toString()}');
   }
+}
+
 
   Future<void> _refreshData() async {
     AnalyticsService.trackEvent('faq_screen_refreshed');
@@ -99,35 +122,11 @@ class _FAQScreenState extends State<FAQScreen> with SingleTickerProviderStateMix
       title: Text(isArabic ? 'الأسئلة الشائعة' : 'Frequently Asked Questions'),
       centerTitle: true,
       actions: [
-        _buildLanguageToggle(context),
         _buildRefreshButton(),
       ],
     );
   }
 
-  Widget _buildLanguageToggle(BuildContext context) {
-    final langProvider = Provider.of<LanguageProvider>(context);
-    final isArabic = langProvider.languageCode == 'ar';
-
-    return IconButton(
-      icon: Row(
-        children: [
-          Text(isArabic ? 'EN' : 'AR', style: const TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(width: 4),
-          const Icon(Icons.translate_rounded),
-        ],
-      ),
-      onPressed: () {
-        final newLang = isArabic ? 'en' : 'ar';
-        langProvider.setLanguage(newLang);
-       AnalyticsService.trackEvent(
-        'language_changed', 
-        parameters: {'language': newLang},
-      );
-    },
-      tooltip: isArabic ? 'Switch to English' : 'التغيير إلى العربية',
-    );
-  }
 
   Widget _buildRefreshButton() {
     return RotationTransition(

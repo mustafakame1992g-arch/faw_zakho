@@ -6,7 +6,7 @@ import '../../data/models/faq_model.dart';
 
 class FAQProvider with ChangeNotifier {
   final FAQRepository _repository;
-  
+
   List<FaqModel> _faqs = [];
   List<FaqModel> _filteredFAQs = [];
   bool _isLoading = false;
@@ -23,14 +23,13 @@ class FAQProvider with ChangeNotifier {
   String get error => _error;
   String get searchQuery => _searchQuery;
   String get selectedCategory => _selectedCategory;
-  
-List<String> get categories {
-  final cats = _faqs.map((f) => f.category).nonNulls.toSet().toList();
-  cats.sort();
-  cats.insert(0, AppLocalizations.defaultLanguage == 'ar' ? 'الكل' : 'All');
-  return cats;
-}
 
+  List<String> get categories {
+    final cats = _faqs.map((f) => f.category).nonNulls.toSet().toList();
+    cats.sort();
+    cats.insert(0, AppLocalizations.defaultLanguage == 'ar' ? 'الكل' : 'All');
+    return cats;
+  }
 
   // Actions
   Future<void> loadFAQs() async {
@@ -42,7 +41,8 @@ List<String> get categories {
       _faqs = await _repository.getFAQs();
       _applyFilters();
     } catch (e) {
-_error = '⚠️ فشل تحميل الأسئلة: ${e is Exception ? e.toString() : 'خطأ غير معروف'}';
+      _error =
+          '⚠️ فشل تحميل الأسئلة: ${e is Exception ? e.toString() : 'خطأ غير معروف'}';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -66,25 +66,27 @@ _error = '⚠️ فشل تحميل الأسئلة: ${e is Exception ? e.toString
   void _applyFilters() {
     List<FaqModel> filtered = _faqs;
 
-    // تطبيق البحث
-if (_searchQuery.isNotEmpty) {
-  final q = _searchQuery.toLowerCase();
-  filtered = filtered.where((faq) {
-    return faq.questionAr.toLowerCase().contains(q) ||
-           faq.questionEn.toLowerCase().contains(q) ||
-           faq.answerAr.toLowerCase().contains(q) ||
-           faq.answerEn.toLowerCase().contains(q) ||
-           faq.tags.any((tag) => tag.toLowerCase().contains(q));
-  }).toList();
-}
+    // 🔍 البحث
+    if (_searchQuery.isNotEmpty) {
+      final q = _searchQuery.toLowerCase();
+      filtered = filtered.where((faq) {
+        return faq.questionAr.toLowerCase().contains(q) ||
+            faq.questionEn.toLowerCase().contains(q) ||
+            faq.answerAr.toLowerCase().contains(q) ||
+            faq.answerEn.toLowerCase().contains(q) ||
+            faq.tags.any((tag) => tag.toLowerCase().contains(q));
+      }).toList();
+    }
 
-
-    // تطبيق التصنيف
-// تطبيق التصنيف
-if (_selectedCategory != (AppLocalizations.defaultLanguage == 'ar' ? 'الكل' : 'All')) {
-  filtered = filtered.where((faq) => faq.category == _selectedCategory).toList();
-}
-
+    // 🏷️ التصنيف - بدون حذف "الكل"
+    final allLabel = AppLocalizations.defaultLanguage == 'ar' ? 'الكل' : 'All';
+    if (_selectedCategory != allLabel) {
+      filtered = filtered.where((faq) {
+        return faq.category == _selectedCategory ||
+            faq.category == 'عام' ||
+            faq.category.toLowerCase() == 'general';
+      }).toList();
+    }
 
     _filteredFAQs = filtered;
     notifyListeners();
@@ -106,4 +108,6 @@ if (_selectedCategory != (AppLocalizations.defaultLanguage == 'ar' ? 'الكل' 
     _error = '';
     notifyListeners();
   }
+
+  
 }

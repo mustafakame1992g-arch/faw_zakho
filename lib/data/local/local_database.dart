@@ -446,9 +446,10 @@ static Future<void> _seedIfEmpty() async {
     final needCandidates = _candidatesBox.get(_candidatesKey) == null;
     final needOffices    = _officesBox.get(_officesKey)   == null;
     final needNews       = _newsBox.get(_newsKey)         == null;
+    final needFaqs       = _faqBox.get(_faqsKey)          == null;
 
     // لا تعمل أي تحميل إن كانت الصناديق تحتوي بيانات بالفعل
-    if (!(needCandidates || needOffices  || needNews)) {
+    if (!(needCandidates || needOffices || needFaqs || needNews)) {
       developer.log('✅ جميع الصناديق تحتوي بيانات - لا حاجة للتهيئة', name: 'SEED');
       return;
     }
@@ -484,6 +485,16 @@ static Future<void> _seedIfEmpty() async {
     }
 
 
+
+if (needFaqs) {
+      final list = await loadJson('assets/data/faqs.json');
+      if (list.isNotEmpty) {
+        await saveFAQs(list);
+        developer.log('✅ تم حفظ ${list.length} من الأسئلة الشائعة في Hive', name: 'SEED');
+      }
+    }
+
+    
 
     if (needNews) {
       final list = await loadJson('assets/data/news.json');
