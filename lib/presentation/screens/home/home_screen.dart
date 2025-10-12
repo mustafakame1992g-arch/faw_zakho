@@ -9,10 +9,10 @@ import '/core/providers/language_provider.dart';
 import '/core/providers/app_provider.dart';
 import '/core/services/analytics_service.dart';
 import '/data/local/local_database.dart';
-import '/presentation/screens/offices/offices_screen.dart';
 import '/presentation/screens/faq/faq_screen.dart';
 import '/presentation/screens/settings/settings_screen.dart';
 import '/presentation/screens/home/widgets/news_ticker.dart';
+import '/presentation/screens/offices/offices_main_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -454,10 +454,14 @@ Widget _buildWelcomeMessage(BuildContext context) {
         Navigator.push(context, 
           MaterialPageRoute(builder: (_) => const ProvincesScreen()));
         break;
-      case 'offices':
-        Navigator.push(context, 
-          MaterialPageRoute(builder: (_) => const OfficesScreen()));
-        break;
+case 'offices':
+  Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => OfficesScreen()),
+  );
+  break;
+
+
       case 'faq':
         Navigator.push(context, 
           MaterialPageRoute(builder: (_) => const FAQScreen()));

@@ -224,6 +224,53 @@ class OfficeModel {
       notes: notes ?? this.notes,
     );
   }
+  // ===================== COMPATIBILITY HELPERS =====================
+  factory OfficeModel.fromMap(Map<String, dynamic> map) {
+    try {
+      return OfficeModel(
+        id: (map['id'] ?? '').toString(),
+        nameAr: (map['name_ar'] ?? map['nameAr'] ?? '').toString(),
+        nameEn: (map['name_en'] ?? map['nameEn'] ?? '').toString(),
+        addressAr: (map['address_ar'] ?? map['addressAr'] ?? '').toString(),
+        addressEn: (map['address_en'] ?? map['addressEn'] ?? '').toString(),
+        phoneNumber: (map['phone_number'] ?? map['phoneNumber'] ?? '').toString(),
+        secondaryPhone: map['secondary_phone']?.toString(),
+        email: (map['email'] ?? '').toString(),
+        managerNameAr:
+            (map['manager_name_ar'] ?? map['managerNameAr'] ?? '').toString(),
+        managerNameEn:
+            (map['manager_name_en'] ?? map['managerNameEn'] ?? '').toString(),
+        latitude: double.tryParse(
+                (map['latitude'] ?? '0').toString()) ??
+            0.0,
+        longitude: double.tryParse(
+                (map['longitude'] ?? '0').toString()) ??
+            0.0,
+        province: (map['province'] ?? '').toString(),
+        district: (map['district'] ?? '').toString(),
+        workingHours:
+            (map['working_hours'] ?? map['workingHours'] ?? '').toString(),
+        workingDays: map['working_days']?.toString(),
+        isActive: map['is_active'] as bool? ?? true,
+        capacity: (map['capacity'] as int?) ?? 50,
+        services: List<String>.from(map['services'] as List? ?? const []),
+        createdAt: DateTime.tryParse(
+                (map['created_at'] ?? DateTime.now().toIso8601String())
+                    .toString()) ??
+            DateTime.now(),
+        updatedAt: DateTime.tryParse(
+                (map['updated_at'] ?? DateTime.now().toIso8601String())
+                    .toString()) ??
+            DateTime.now(),
+        notes: map['notes']?.toString(),
+      );
+    } catch (e) {
+      throw Exception('Invalid map data for OfficeModel: $e');
+    }
+  }
+
+  Map<String, dynamic> toMap() => toJson();
+  // ================================================================
 
   @override
   bool operator ==(Object o) =>
@@ -286,8 +333,12 @@ class MockDataService {
     updatedAt: DateTime.now(),
     notes: 'الفرع المركزي في بغداد',
   ),
-  
+
+
+
 ];
 
   }
+
+  
 }

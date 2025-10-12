@@ -3,9 +3,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as developer;
 
+import 'package:al_faw_zakho/data/repositories/faq_repository.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:path_provider/path_provider.dart';
-
+import 'package:flutter/services.dart' show rootBundle;
+import '/data/models/faq_model.dart';
 import '/core/services/analytics_service.dart';
 import '/core/services/performance_tracker.dart';
 import '/core/cache/prefs_manager.dart';
@@ -13,9 +15,7 @@ import '/core/cache/prefs_manager.dart';
 // النماذج + الـ Adapters
 import '/data/models/office_model.dart';
 import '/data/models/candidate_model.dart';
-import '/data/models/faq_model.dart';
 import '/data/models/news_model.dart';
-import 'package:flutter/services.dart' show rootBundle;
 
 
 class LocalDatabase {
@@ -61,6 +61,7 @@ static Future<Box> _openCandidates() async => await Hive.openBox(_candidatesBoxN
 static Future<Box> _openFaqs() async => await Hive.openBox(_faqBoxName);
 static Future<Box> _openNews() async => await Hive.openBox('news');
 static Future<Box> _openOffices() async => await Hive.openBox('offices');
+
 
 
 // 🧩 نظام إصلاح ذكي ومحترف لصندوق الأخبار — يعمل تلقائياً فقط عند اكتشاف خلل
@@ -145,7 +146,11 @@ static Future<void> migrateAndRepairNewsBox() async {
   } catch (e, stack) {
     developer.log('❌ Migration failed: $e', name: 'MIGRATION', error: e, stackTrace: stack);
   }
+
+  
 }
+
+
 
 
 
@@ -187,6 +192,8 @@ static Future<void> clearFAQs() async {
     return _appBox.get(key);
   }
 
+  
+
   // ============================
   //      Public API
   // ============================
@@ -215,8 +222,8 @@ static Future<void> clearFAQs() async {
       }
 
       await _initializeHiveWithImprovements(); // يفتح الصناديق
+      await loadFAQsFromAssetsIfNeeded(); // ✅ إضافة هنا
       await _initializeFallbackSystem();       // يجهّز الـ SharedPrefs كـ Fallback
-
       // لو الصناديق فاضية أول تشغيل، إملها من AdvancedMockService
       await _seedIfEmpty();
 
@@ -438,11 +445,10 @@ static Future<void> _seedIfEmpty() async {
   try {
     final needCandidates = _candidatesBox.get(_candidatesKey) == null;
     final needOffices    = _officesBox.get(_officesKey)   == null;
-    final needFaqs       = _faqBox.get(_faqsKey)          == null;
     final needNews       = _newsBox.get(_newsKey)         == null;
 
     // لا تعمل أي تحميل إن كانت الصناديق تحتوي بيانات بالفعل
-    if (!(needCandidates || needOffices || needFaqs || needNews)) {
+    if (!(needCandidates || needOffices  || needNews)) {
       developer.log('✅ جميع الصناديق تحتوي بيانات - لا حاجة للتهيئة', name: 'SEED');
       return;
     }
@@ -477,10 +483,7 @@ static Future<void> _seedIfEmpty() async {
       if (list.isNotEmpty) await _saveList(_officesBox, _officesKey, list, 'Offices');
     }
 
-    if (needFaqs) {
-      final list = await loadJson('assets/data/faqs.json');
-      if (list.isNotEmpty) await saveFAQs(list);
-    }
+
 
     if (needNews) {
       final list = await loadJson('assets/data/news.json');
@@ -498,6 +501,9 @@ static Future<void> _seedIfEmpty() async {
     AnalyticsService.trackEvent('Seed_RealData_Failed', parameters: {'error': e.toString()});
   }
 }
+
+
+
 
 
 
@@ -635,6 +641,56 @@ await migrateAndRepairNewsBox();
   }
 
 
+
+// ==========================================================
+// 🧠 [New Feature] — Load FAQs automatically from assets
+// ==========================================================
+
+static Future<void> loadFAQsFromAssetsIfNeeded() async {
+  // ⏱️ نبدأ ساعة الأداء
+  final sw = Stopwatch()..start();
+
+  try {
+    // تأكد أن الصندوق مفتوح
+    if (!_faqBox.isOpen) {
+      _faqBox = await Hive.openBox('faqs');
+    }
+
+    // ✅ إذا كان الصندوق فارغ نحمل من الأصول
+    if (_faqBox.isEmpty) {
+      developer.log('📂 Hive FAQ box empty — loading from assets...', name: 'LocalDatabase');
+
+      final String jsonString = await rootBundle.loadString('assets/data/faqs.json');
+      final List<dynamic> decoded = json.decode(jsonString);
+
+      final List<FaqModel> faqs = decoded
+          .map((e) => FaqModel.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+
+      await saveFAQs(faqs);
+
+      developer.log(
+        '✅ FAQs successfully loaded from assets/data/faqs.json (${faqs.length} items)',
+        name: 'LocalDatabase',
+      );
+    } else {
+      developer.log('ℹ️ Hive FAQ box already contains data — skipping asset load',
+          name: 'LocalDatabase');
+    }
+  } catch (e, st) {
+    developer.log('❌ Error loading FAQs from assets: $e',
+        name: 'LocalDatabase', error: e, stackTrace: st);
+  } finally {
+    // ⏹️ إيقاف الساعة في جميع الحالات وتسجيل الزمن
+    sw.stop();
+    PerformanceTracker.track('LocalDatabase_Load_FAQs_From_Assets', sw.elapsed);
+  }
+}
+
+
+
+
+
   static Future<void> _initializeFallbackStorage() async {
     final sw = Stopwatch()..start();
     try {
@@ -744,6 +800,103 @@ static Future<void> emergencyFallbackInitialization([dynamic error]) async {
     }
   }
 
+  // ✅ تحديث دعم FAQs - نظام متطور
+  static Future<List<FaqModel>> getFAQsFromAssets() async {
+    try {
+      final repository = FAQRepositoryImpl();
+      return await repository.getFAQs();
+    } catch (e) {
+      developer.log('❌ Failed to load FAQs from assets: $e', name: 'LocalDatabase');
+      return [];
+    }
+  }
+
+  // ✅ دعم للإصدار القديم مع تحسين
+  static List<FaqModel> getFAQsTyped() {
+    try {
+      final raw = getFAQs();
+      final List<FaqModel> out = [];
+      
+      for (final e in raw) {
+        if (e is FaqModel) {
+          out.add(e);
+        } else if (e is Map) {
+          try {
+            out.add(FaqModel.fromJson(Map<String, dynamic>.from(e)));
+          } catch (_) {
+            // تجاهل السجل التالف
+          }
+        }
+      }
+
+      // ترتيب حسب الأهمية والتاريخ
+      out.sort((a, b) {
+        final byImp = (b.importance).compareTo(a.importance);
+        if (byImp != 0) return byImp;
+        return b.createdAt.compareTo(a.createdAt);
+      });
+
+      return out;
+    } catch (e) {
+      developer.log('❌ Error in getFAQsTyped: $e', name: 'LocalDatabase');
+      return [];
+    }
+  }
+
+  // ✅ تنظيف البيانات القديمة - نظام صيانة تلقائي
+  static Future<void> clearOldCache() async {
+    try {
+      final boxes = [
+        'faqs_cache',  // الصندوق الجديد للنظام المتطور
+        'app_data', 
+        'candidates',
+        'faqs',
+        'news',
+        'offices'
+      ];
+      
+      for (final box in boxes) {
+        if (Hive.isBoxOpen(box)) {
+          await Hive.box(box).clear();
+          developer.log('🧹 Cleared box: $box', name: 'CACHE_MAINTENANCE');
+        }
+      }
+      
+      AnalyticsService.trackEvent('Cache_Maintenance_Completed');
+    } catch (e) {
+      developer.log('⚠️ Cache maintenance error: $e', name: 'CACHE_MAINTENANCE');
+    }
+  }
+
+  // ✅ الحصول على إحصائيات التخزين
+  static Map<String, dynamic> getStorageStatistics() {
+    final stats = <String, dynamic>{
+      'total_boxes': 0,
+      'total_items': 0,
+      'box_details': {},
+    };
+
+    try {
+      final boxes = [_appBox, _candidatesBox, _faqBox, _newsBox, _officesBox];
+      stats['total_boxes'] = boxes.length;
+
+      for (final box in boxes) {
+        if (box.isOpen) {
+          final boxName = box.name;
+          final itemCount = box.length;
+          stats['total_items'] += itemCount;
+          stats['box_details'][boxName] = {
+            'item_count': itemCount,
+            'keys': box.keys.toList(),
+          };
+        }
+      }
+    } catch (e) {
+      developer.log('❌ Error getting storage stats: $e', name: 'LocalDatabase');
+    }
+
+    return stats;
+  }
   // ============================
   //   SharedPrefs Fallback I/O
   // ============================
@@ -807,4 +960,91 @@ static Future<void> emergencyFallbackInitialization([dynamic error]) async {
       'storage_type': _useFallbackStorage ? 'shared_preferences' : 'hive',
     };
   }
+
+
+
+         // ============================
+// 🏢 OFFICES MANAGEMENT SYSTEM
+// ============================
+
+/// ✅ تحميل بيانات المكاتب من ملف JSON إلى Hive عند الحاجة فقط
+static Future<void> bootstrapOfficesFromAssets({bool forceReload = false}) async {
+  try {
+    await _ensureInitialized();
+
+    final box = await _openOffices();
+    final existing = box.get('all');
+
+    // لا نعيد التحميل إلا إذا كانت البيانات ناقصة أو طلب المستخدم فرض إعادة التحميل
+    if (existing != null && !forceReload && (existing as List).isNotEmpty) {
+      developer.log('ℹ️ Offices already exist in Hive — skipping reload',
+          name: 'LocalDatabase');
+      return;
+    }
+
+    developer.log('📦 Loading offices from assets/data/offices.json...',
+        name: 'LocalDatabase');
+    final jsonStr = await rootBundle.loadString('assets/data/offices.json');
+    final Map<String, dynamic> root = jsonDecode(jsonStr);
+    final provinces = root['provinces'] ?? {};
+
+    final List<Map<String, dynamic>> allOffices = [];
+
+    // جمع المكاتب المركزية فقط (يمكن توسعتها لاحقًا)
+    provinces.forEach((provinceName, provData) {
+      if (provData is Map<String, dynamic>) {
+        final central = provData['central'];
+        if (central is Map<String, dynamic>) {
+          final map = Map<String, dynamic>.from(central);
+          map['province'] = provinceName;
+          allOffices.add(map);
+        }
+      }
+    });
+
+    await box.clear();
+    await box.put('all', allOffices);
+
+    AnalyticsService.trackEvent('Offices_Loaded_From_Assets',
+        parameters: {'count': allOffices.length});
+    developer.log('✅ ${allOffices.length} offices loaded successfully',
+        name: 'LocalDatabase');
+  } catch (e, st) {
+    developer.log('❌ Failed to bootstrap offices: $e',
+        name: 'LocalDatabase', error: e, stackTrace: st);
+  }
+}
+
+/// ✅ جلب جميع المكاتب من Hive أو fallback عند الحاجة
+static Future<List<OfficeModel>> getAllOffices() async {
+  await _ensureInitialized();
+
+  dynamic raw;
+  try {
+    final box = await _openOffices();
+    raw = box.get('all');
+  } catch (_) {
+    raw = _getFromSharedPrefsFallback(_officesKey);
+  }
+
+  if (raw == null) return [];
+
+  final offices = (raw as List)
+      .map((e) => OfficeModel.fromJson(Map<String, dynamic>.from(e)))
+      .toList();
+
+  AnalyticsService.trackEvent('Offices_Retrieved',
+      parameters: {'count': offices.length});
+  return offices;
+}
+
+/// ✅ جلب مكاتب محافظة معينة (مرنة مستقبلاً للمكاتب الفرعية)
+static Future<List<OfficeModel>> getOfficesByProvince(String province) async {
+  final offices = await getAllOffices();
+  return offices.where((o) => o.province == province).toList();
+}
+
+
+
+ 
 }

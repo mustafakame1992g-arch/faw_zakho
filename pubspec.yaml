@@ -65,7 +65,6 @@ flutter:
   assets:
     - assets/images/logo.png
     - assets/images/candidates/Amer_abd_jbar.png
-    - assets/data/candidates.json                   # سنضيف JSON حقيقي هنا
     - assets/images/bdeel.png
 
     - assets/images/candidates/Babel/qassan_shabeb.png
@@ -81,6 +80,13 @@ flutter:
     - "assets/images/candidates/Basra/adwea_jaber.jpg"
     - assets/images/candidates/Basra/kalada_abd.jpg
     - "assets/images/candidates/Basra/jafar_uoness.jpg"
+
+
+
+    - assets/data/faqs.json
+    - assets/data/candidates.json
+    - assets/data/news.json
+    - assets/data/offices.json
   fonts:
    - family: Tajawal
      fonts:

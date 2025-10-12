@@ -23,7 +23,6 @@ import '/core/perf/memory_manager.dart';
 // 🧱 Data
 import '/data/models/candidate_model.dart';
 import '/data/local/local_database.dart';
-//import '/core/config/app_config.dart';
 import '/core/live/live_data_updater.dart';
 
 // 🎨 UI
@@ -61,6 +60,10 @@ Future<void> _initializeCoreServices() async {
     // 🧱 المرحلة 1: تهيئة Hive بأمان — مع كشف مبكر لأي تلف في صناديق البيانات
     // ============================================================
     await _initializeHiveWithRetry();
+    await LocalDatabase.bootstrapOfficesFromAssets(forceReload: true);
+
+    // ✅ تحميل بيانات المكاتب من assets في أول تشغيل فقط
+     //await LocalDatabase.bootstrapOfficesFromAssets();
 
     // ✅ إصلاح تلقائي لصندوق الأخبار (عند الحاجة فقط)
     await LocalDatabase.migrateAndRepairNewsBox();
@@ -83,6 +86,14 @@ Future<void> _initializeCoreServices() async {
       _initializeAnalytics(),
       _preloadEssentialData(),
     ]);
+
+    // ✅ فحص مباشر لعدد المكاتب بعد التهيئة
+final offices = await LocalDatabase.getAllOffices();
+developer.log('📦 DEBUG: Offices in Hive after init = ${offices.length}', name: 'DEBUG');
+for (final o in offices) {
+  developer.log('➡️ ${o.province} | ${o.nameAr}', name: 'DEBUG');
+}
+
 
     developer.log(
       '[MAIN] ✅ Core services fully initialized in ${stopwatch.elapsedMilliseconds}ms',

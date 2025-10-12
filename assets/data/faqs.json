@@ -12,7 +12,7 @@
     "viewCount": 0
   },
   {
-    "id": "faq_002",
+    "id": "faq_002", 
     "questionAr": "كيف يمكنني التواصل مع المرشحين؟",
     "questionEn": "How can I contact the candidates?",
     "answerAr": "يمكنكم التواصل مع المرشحين عبر الأرقام المرفقة في صفحة كل مرشح أو عبر زيارة المكاتب الانتخابية.",
@@ -21,6 +21,42 @@
     "importance": 4,
     "tags": ["اتصال", "معلومات"],
     "createdAt": "2024-01-01T00:00:00Z",
+    "viewCount": 0
+  },
+  {
+    "id": "faq_003",
+    "questionAr": "ما أهداف تجمع الفاو زاخو؟",
+    "questionEn": "What are the goals of Al-Faw Zakhо Gathering?",
+    "answerAr": "يهدف التجمع إلى بناء جسر بين المواطنين وصنّاع القرار وتحقيق تنمية اقتصادية مستدامة في الجنوب والشمال.",
+    "answerEn": "The Gathering aims to build a bridge between citizens and policymakers, ensuring sustainable economic development across Iraq.",
+    "category": "أهداف",
+    "importance": 5,
+    "tags": ["أهداف", "رؤية"],
+    "createdAt": "2024-01-01T00:00:00Z", 
+    "viewCount": 0
+  },
+  {
+    "id": "faq_004",
+    "questionAr": "كيف يمكن المشاركة في أنشطة التجمع؟",
+    "questionEn": "How can I participate in the Gathering's activities?",
+    "answerAr": "يمكنك التسجيل عبر التطبيق أو زيارة أحد المكاتب القريبة منك في المحافظات.",
+    "answerEn": "You can register through the app or visit one of our offices in the provinces.",
+    "category": "مشاركة",
+    "importance": 4,
+    "tags": ["مشاركة", "تطوع"],
+    "createdAt": "2024-01-05T00:00:00Z",
+    "viewCount": 0
+  },
+  {
+    "id": "faq_005",
+    "questionAr": "ما هي المشاريع القائمة حاليًا؟",
+    "questionEn": "What are the current ongoing projects?",
+    "answerAr": "نعمل حالياً على مشاريع البنى التحتية، تطوير القطاع الصحي، وبرامج دعم الشباب والمرأة.",
+    "answerEn": "We are currently working on infrastructure projects, healthcare sector development, and youth and women support programs.",
+    "category": "مشاريع",
+    "importance": 5,
+    "tags": ["مشاريع", "إنجازات"],
+    "createdAt": "2024-01-10T00:00:00Z",
     "viewCount": 0
   }
 ]
