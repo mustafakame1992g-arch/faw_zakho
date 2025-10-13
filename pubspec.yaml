@@ -87,6 +87,7 @@ flutter:
     - assets/data/candidates.json
     - assets/data/news.json
     - assets/data/offices.json
+    - assets/data/vision.json
   fonts:
    - family: Tajawal
      fonts:

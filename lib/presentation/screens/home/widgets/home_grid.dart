@@ -2,6 +2,13 @@ import 'package:flutter/material.dart';
 import '/presentation/themes/app_theme.dart';
 
 /// 🗳️ شبكة أقسام الشاشة الرئيسية
+///
+/// تحتوي على أقسام ثابتة (مرشحونا، المكاتب، البرنامج الانتخابي، إلخ)
+/// يمكن تطويرها لاحقاً لتصبح ديناميكية تُغذّى من ملف JSON أو من API.
+///
+/// 💡 هل ترغب أن أضيف في الخطوة القادمة تغذية هذه الشاشة من ملف JSON محلي (vision.json)
+/// بحيث يمكنك تعديل النصوص والمحتوى مستقبلاً بدون المساس بالكود؟
+/// بهذا تتحول إلى نظام إدارة محتوى مصغّر داخل التطبيق.
 class HomeGrid extends StatelessWidget {
   final Function(String) onTap;
 
@@ -35,14 +42,14 @@ class HomeGrid extends StatelessWidget {
         final item = items[i];
         return InkWell(
           borderRadius: BorderRadius.circular(28),
-          onTap: () => onTap(item['id'].toString()), // ✅ إصلاح الاسم
+          onTap: () => onTap(item['id'].toString()), // ✅ إصلاح الاسم والنوع
           child: Ink(
             decoration: BoxDecoration(
               gradient: AppTheme.tileGradient(brightness),
               borderRadius: BorderRadius.circular(28),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1), // ✅ بدلاً من withOpacity()
+                  color: Colors.black.withValues(alpha: 0.1), // ✅ بديل معتمد لـ withOpacity
                   blurRadius: 4,
                   offset: const Offset(1, 2),
                 ),
@@ -54,7 +61,7 @@ class HomeGrid extends StatelessWidget {
                 Icon(item['icon'] as IconData, size: 46),
                 const SizedBox(height: 12),
                 Text(
-                  item['title'].toString(), // ✅ إصلاح طريقة Text
+                  item['title'].toString(),
                   style: Theme.of(context).textTheme.titleMedium,
                   textAlign: TextAlign.center,
                 ),

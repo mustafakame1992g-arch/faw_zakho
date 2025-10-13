@@ -33,6 +33,8 @@ class HomeScreen extends StatefulWidget {
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
+
+  
 }
 
 class _HomeScreenState extends State<HomeScreen> {
@@ -67,6 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     }
   }
+
 
   Future<void> _executeParallelPreloading() async {
     const totalSteps = 4;
