@@ -1,5 +1,5 @@
 // 📰 news_list_screen.dart — شاشة عرض الأخبار (FAW ZAKHO)
-import 'package:flutter/material.dart';
+/*import 'package:flutter/material.dart';
 import 'package:al_faw_zakho/data/local/local_database.dart';
 import 'package:al_faw_zakho/data/models/news_model.dart';
 
@@ -9,6 +9,8 @@ class NewsListScreen extends StatefulWidget {
   @override
   State<NewsListScreen> createState() => _NewsListScreenState();
 }
+
+
 
 class _NewsListScreenState extends State<NewsListScreen> {
   late Future<List<NewsModel>> _newsFuture;
@@ -233,4 +235,22 @@ class NewsDetailsScreen extends StatelessWidget {
       ),
     );
   }
+}*/
+
+
+import 'package:flutter/material.dart';
+
+class NewsListScreen extends StatelessWidget {
+  const NewsListScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('الأخبار')),
+      body: const Center(
+        child: Text('صفحة الأخبار قيد التطوير'),
+      ),
+    );
+  }
 }
+

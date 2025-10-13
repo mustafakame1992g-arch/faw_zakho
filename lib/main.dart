@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'dart:convert';
 
 import 'package:al_faw_zakho/core/errors/global_error_handler.dart';
+import 'package:al_faw_zakho/presentation/themes/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -45,8 +46,14 @@ void main() async {
     ),
   );
 
+  final themeProvider = ThemeProvider();
+  await themeProvider.init(); // تحميل الثيم المحفوظ من SharedPreferences
   await _initializeCoreServices();
-  runApp(const FoundationApp());
+  runApp(ChangeNotifierProvider.value(
+    value: themeProvider,
+    child: const FoundationApp(),
+  ),
+);
 }
 
 /// 🧠 تهيئة أساسية متوازية لجميع الخدمات
@@ -745,9 +752,10 @@ Future<void> _validateRealData() async {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
             themeMode: theme.themeMode,
-            theme: _buildTheme(Brightness.light, isArabic),
-            darkTheme: _buildTheme(Brightness.dark, isArabic),
+
             home: const HomeScreen(),
           ),
         );
@@ -755,26 +763,6 @@ Future<void> _validateRealData() async {
     );
   }
 
-  ThemeData _buildTheme(Brightness brightness, bool isArabic) {
-    return ThemeData.from(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: Colors.blue,
-        brightness: brightness,
-      ),
-      useMaterial3: true,
-    ).copyWith(
-      textTheme: (brightness == Brightness.light
-              ? ThemeData.light().textTheme
-              : ThemeData.dark().textTheme)
-          .apply(
-        fontFamily: isArabic ? 'Tajawal' : 'Roboto',
-      ),
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: Colors.orange,
-      ),
-      // ❌ إزالة textDirection من ThemeData
-    );
-  }
 }
 
 // ✅ إضافة كلاس _Phase المفقود

@@ -56,7 +56,7 @@ class ThemeProvider with ChangeNotifier {
   Future<void> setTheme(ThemeMode newTheme) async {
     final previousTheme = _themeMode;
     _themeMode = newTheme;
-    
+    notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(AppConstants.themePreferenceKey, _themeModeToString(newTheme));

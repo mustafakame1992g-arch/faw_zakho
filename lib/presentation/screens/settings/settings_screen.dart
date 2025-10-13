@@ -5,7 +5,7 @@ import '/core/providers/theme_provider.dart';
 import '/core/providers/language_provider.dart';
 import '/core/services/analytics_service.dart';
 
-/// 🎯 شاشة الإعدادات المحسنة - تدعم العربية والإنجليزية فقط
+/// ⚙️ شاشة الإعدادات المتكاملة (لغة + مظهر + حول التطبيق)
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -54,7 +54,7 @@ class _SettingsBody extends StatelessWidget {
   }
 }
 
-/// 🎨 قسم المظهر
+/// 🎨 قسم المظهر (الوضع الليلي والنهاري)
 class _AppearanceSection extends StatelessWidget {
   const _AppearanceSection();
 
@@ -64,9 +64,7 @@ class _AppearanceSection extends StatelessWidget {
       title: context.tr('appearance'),
       icon: Icons.palette,
       children: [
-        _SettingCard(
-          child: _ThemeSwitchTile(),
-        ),
+        _SettingCard(child: _ThemeSwitchTile()),
       ],
     );
   }
@@ -82,9 +80,7 @@ class _LanguageSection extends StatelessWidget {
       title: context.tr('language'),
       icon: Icons.language,
       children: [
-        _SettingCard(
-          child: _LanguageSelectionTile(),
-        ),
+        _SettingCard(child: _LanguageSelectionTile()),
       ],
     );
   }
@@ -100,15 +96,13 @@ class _AboutSection extends StatelessWidget {
       title: context.tr('about_app'),
       icon: Icons.info,
       children: [
-        _SettingCard(
-          child: _AppInfoDetails(),
-        ),
+        _SettingCard(child: _AppInfoDetails()),
       ],
     );
   }
 }
 
-/// 🏗️ مكون قسم الإعدادات
+/// 🧩 عنصر القسم العام
 class _SettingsSection extends StatelessWidget {
   final String title;
   final IconData icon;
@@ -125,16 +119,11 @@ class _SettingsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // العنوان مع الأيقونة
         Padding(
           padding: const EdgeInsets.only(bottom: 16, left: 8),
           child: Row(
             children: [
-              Icon(
-                icon,
-                size: 20,
-                color: Theme.of(context).primaryColor,
-              ),
+              Icon(icon, size: 20, color: Theme.of(context).primaryColor),
               const SizedBox(width: 8),
               Text(
                 title,
@@ -147,14 +136,13 @@ class _SettingsSection extends StatelessWidget {
             ],
           ),
         ),
-        // المحتوى
         ...children,
       ],
     );
   }
 }
 
-/// 🎴 بطاقة الإعدادات
+/// 🪟 بطاقة إعداد فرعية
 class _SettingCard extends StatelessWidget {
   final Widget child;
 
@@ -167,9 +155,7 @@ class _SettingCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: Theme.of(context).dividerColor.
-          //withOpacity(0.1),
-          withValues(alpha:0.1),
+          color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
           width: 1,
         ),
       ),
@@ -181,112 +167,90 @@ class _SettingCard extends StatelessWidget {
   }
 }
 
-/// 🔄 زر تبديل السمة المحسن
-class _ThemeSwitchTile extends StatefulWidget {
-  @override
-  State<_ThemeSwitchTile> createState() => _ThemeSwitchTileState();
-}
-
-class _ThemeSwitchTileState extends State<_ThemeSwitchTile> {
-  bool _isToggling = false;
+/// 🌗 تبديل السمة (نهاري / ليلي / نظام)
+class _ThemeSwitchTile extends StatelessWidget {
+  const _ThemeSwitchTile();
 
   @override
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
-    final isDark = themeProvider.themeMode == ThemeMode.dark;
+    final currentMode = themeProvider.themeMode;
 
     return ListTile(
       leading: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Colors.orange.
-          //withOpacity(0.1),
-          withValues(alpha:0.1),
+          color: Colors.orange.withValues(alpha: 0.1),
           shape: BoxShape.circle,
         ),
-        child: Icon(
-          isDark ? Icons.dark_mode : Icons.light_mode,
-          color: Colors.orange,
-          size: 22,
-        ),
+        child: const Icon(Icons.brightness_6, color: Colors.orange, size: 22),
       ),
-      title: Text(
-        context.tr('dark_mode'),
-        style: const TextStyle(fontWeight: FontWeight.w500),
-      ),
+      title: Text(context.tr('dark_mode')),
       subtitle: Text(
-        isDark ? context.tr('enabled') : context.tr('disabled'),
-        style: TextStyle(
-          fontSize: 12,
-          color: Theme.of(context).hintColor,
+        _getThemeSubtitle(context, currentMode),
+        style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor),
+      ),
+      trailing: DropdownButtonHideUnderline(
+        child: DropdownButton<ThemeMode>(
+          value: currentMode,
+          onChanged: (mode) async {
+            if (mode == null) return;
+            AnalyticsService.trackEvent('theme_changed', parameters: {
+              'from': currentMode.toString(),
+              'to': mode.toString(),
+            });
+            await themeProvider.setTheme(mode);
+          },
+          items: [
+            DropdownMenuItem(
+              value: ThemeMode.light,
+              child: Row(
+                children: [
+                  const Icon(Icons.wb_sunny_outlined, size: 18),
+                  const SizedBox(width: 6),
+                  Text(context.tr('light_mode')),
+                ],
+              ),
+            ),
+            DropdownMenuItem(
+              value: ThemeMode.dark,
+              child: Row(
+                children: [
+                  const Icon(Icons.nights_stay_outlined, size: 18),
+                  const SizedBox(width: 6),
+                  Text(context.tr('dark_mode')),
+                ],
+              ),
+            ),
+            DropdownMenuItem(
+              value: ThemeMode.system,
+              child: Row(
+                children: [
+                  const Icon(Icons.auto_mode_outlined, size: 18),
+                  const SizedBox(width: 6),
+                  Text(context.tr('system_default')),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
-      trailing: _buildSwitch(themeProvider, isDark),
-      onTap: () => _handleThemeToggle(themeProvider, !isDark),
     );
   }
 
-  Widget _buildSwitch(ThemeProvider themeProvider, bool isDark) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 300),
-      child: _isToggling
-          ? SizedBox(
-              key: const ValueKey('loading'),
-              width: 48,
-              height: 24,
-              child: Center(
-                child: SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Theme.of(context).primaryColor,
-                  ),
-                ),
-              ),
-            )
-          : Switch.adaptive(
-              key: const ValueKey('switch'),
-              value: isDark,
-              onChanged: (value) => _handleThemeToggle(themeProvider, value),
-            ),
-    );
-  }
-
-  Future<void> _handleThemeToggle(ThemeProvider themeProvider, bool value) async {
-    if (_isToggling) return;
-
-    AnalyticsService.trackEvent('theme_toggled', parameters: {
-      'from': themeProvider.themeMode.toString(),
-      'to': value ? 'dark' : 'light',
-    });
-
-    setState(() => _isToggling = true);
-
-    try {
-      await Future.delayed(const Duration(milliseconds: 200)); // محاكاة التأخير
-      await themeProvider.setTheme(value ? ThemeMode.dark : ThemeMode.light);
-    } catch (e) {
-      _showErrorSnackBar(context, 'فشل تغيير السمة');
-    } finally {
-      if (mounted) {
-        setState(() => _isToggling = false);
-      }
+  String _getThemeSubtitle(BuildContext context, ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.dark:
+        return context.tr('dark_mode_enabled');
+      case ThemeMode.light:
+        return context.tr('light_mode_enabled');
+      case ThemeMode.system:
+        return context.tr('system_mode_enabled');
     }
-  }
-
-  void _showErrorSnackBar(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.red,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
   }
 }
 
-/// 🌍 خيار اختيار اللغة المحسن
+/// 🌍 اختيار اللغة
 class _LanguageSelectionTile extends StatefulWidget {
   @override
   State<_LanguageSelectionTile> createState() => _LanguageSelectionTileState();
@@ -304,27 +268,15 @@ class _LanguageSelectionTileState extends State<_LanguageSelectionTile> {
       leading: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Colors.blue.
-          //withOpacity(0.1),
-          withValues(alpha:0.1),
+          color: Colors.blue.withValues(alpha: 0.1),
           shape: BoxShape.circle,
         ),
-        child: const Icon(
-          Icons.translate,
-          color: Colors.blue,
-          size: 22,
-        ),
+        child: const Icon(Icons.translate, color: Colors.blue, size: 22),
       ),
-      title: Text(
-        context.tr('language'),
-        style: const TextStyle(fontWeight: FontWeight.w500),
-      ),
+      title: Text(context.tr('language')),
       subtitle: Text(
-        _getLanguageDisplayName(currentLanguage),
-        style: TextStyle(
-          fontSize: 12,
-          color: Theme.of(context).hintColor,
-        ),
+        _getLanguageDisplayName(currentLanguage, context),
+        style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor),
       ),
       trailing: _buildLanguageDropdown(languageProvider),
     );
@@ -349,24 +301,20 @@ class _LanguageSelectionTileState extends State<_LanguageSelectionTile> {
                 value: languageProvider.languageCode,
                 icon: const Icon(Icons.arrow_drop_down, size: 20),
                 elevation: 2,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
                 onChanged: _handleLanguageChange,
-                items: _buildLanguageItems(),
+                items: _buildLanguageItems(context),
               ),
             ),
     );
   }
 
-  List<DropdownMenuItem<String>> _buildLanguageItems() {
+  List<DropdownMenuItem<String>> _buildLanguageItems(BuildContext context) {
     return [
       DropdownMenuItem(
         value: 'ar',
         child: Row(
           children: [
-            const Text('🇸🇦'),
+            const Text('🇮🇶'),
             const SizedBox(width: 8),
             Text(context.tr('arabic')),
           ],
@@ -385,22 +333,16 @@ class _LanguageSelectionTileState extends State<_LanguageSelectionTile> {
     ];
   }
 
-  Future<void> _handleLanguageChange(String? newLanguageCode) async {
-    if (newLanguageCode == null || _isChangingLanguage) return;
+  Future<void> _handleLanguageChange(String? newCode) async {
+    if (newCode == null || _isChangingLanguage) return;
 
     final languageProvider = Provider.of<LanguageProvider>(context, listen: false);
-    if (newLanguageCode == languageProvider.languageCode) return;
-
-    AnalyticsService.trackEvent('language_changed', parameters: {
-      'from': languageProvider.languageCode,
-      'to': newLanguageCode,
-    });
+    if (newCode == languageProvider.languageCode) return;
 
     setState(() => _isChangingLanguage = true);
 
     try {
-      await languageProvider.setLanguage(newLanguageCode);
-      
+      await languageProvider.setLanguage(newCode);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -410,33 +352,24 @@ class _LanguageSelectionTileState extends State<_LanguageSelectionTile> {
           ),
         );
       }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('${context.tr('error')}: ${e.toString()}'),
-            backgroundColor: Colors.red,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
     } finally {
-      if (mounted) {
-        setState(() => _isChangingLanguage = false);
-      }
+      if (mounted) setState(() => _isChangingLanguage = false);
     }
   }
 
-  String _getLanguageDisplayName(String languageCode) {
-    switch (languageCode) {
-      case 'ar': return context.tr('arabic');
-      case 'en': return context.tr('english');
-      default: return context.tr('arabic');
+  String _getLanguageDisplayName(String code, BuildContext context) {
+    switch (code) {
+      case 'ar':
+        return context.tr('arabic');
+      case 'en':
+        return context.tr('english');
+      default:
+        return context.tr('arabic');
     }
   }
 }
 
-/// 📱 معلومات التطبيق المحسنة
+/// 📱 تفاصيل التطبيق
 class _AppInfoDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -445,41 +378,24 @@ class _AppInfoDetails extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // العنوان والشعار
           Center(
             child: Column(
               children: [
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).primaryColor.
-                    //withOpacity(0.1),
-                    withValues(alpha:0.1),
+                    color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    Icons.flag,
-                    size: 32,
-                    color: Theme.of(context).primaryColor,
-                  ),
+                  child: Icon(Icons.flag, size: 32, color: Theme.of(context).primaryColor),
                 ),
                 const SizedBox(height: 12),
-                Text(
-                  context.tr('app_title'),
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
+                Text(context.tr('app_title'),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
                 Text(
                   context.tr('political_election'),
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Theme.of(context).hintColor,
-                    height: 1.4,
-                  ),
+                  style: TextStyle(fontSize: 14, color: Theme.of(context).hintColor, height: 1.4),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -488,44 +404,22 @@ class _AppInfoDetails extends StatelessWidget {
           const SizedBox(height: 20),
           const Divider(),
           const SizedBox(height: 16),
-          // معلومات الإصدار
-          _InfoRow(
-            icon: Icons.verified,
-            label: context.tr('version'),
-            value: '1.0.0',
-          ),
-          _InfoRow(
-            icon: Icons.build,
-            label: context.tr('build'),
-            value: '2024.10.01',
-          ),
-          _InfoRow(
-            icon: Icons.update,
-            label: 'آخر تحديث',
-            value: 'يناير 2024',
-          ),
-          _InfoRow(
-            icon: Icons.security,
-            label: 'الحالة',
-            value: 'مستقر',
-          ),
+          _InfoRow(icon: Icons.verified, label: context.tr('version'), value: '1.0.0'),
+          _InfoRow(icon: Icons.build, label: context.tr('build'), value: '2025.01.01'),
+          _InfoRow(icon: Icons.update, label: 'آخر تحديث', value: 'يناير 2025'),
+          _InfoRow(icon: Icons.security, label: 'الحالة', value: 'مستقر'),
         ],
       ),
     );
   }
 }
 
-/// 📊 صف المعلومات
 class _InfoRow extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
 
-  const _InfoRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
+  const _InfoRow({required this.icon, required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -533,31 +427,17 @@ class _InfoRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Icon(
-            icon,
-            size: 18,
-            color: Theme.of(context).hintColor,
-          ),
+          Icon(icon, size: 18, color: Theme.of(context).hintColor),
           const SizedBox(width: 12),
           Expanded(
             flex: 2,
-            child: Text(
-              label,
-              style: TextStyle(
-                fontWeight: FontWeight.w500,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-            ),
+            child: Text(label,
+                style: TextStyle(fontWeight: FontWeight.w500, color: Theme.of(context).colorScheme.onSurface)),
           ),
           Expanded(
             flex: 3,
-            child: Text(
-              value,
-              style: TextStyle(
-                color: Theme.of(context).hintColor,
-              ),
-              textAlign: TextAlign.start,
-            ),
+            child: Text(value,
+                style: TextStyle(color: Theme.of(context).hintColor), textAlign: TextAlign.start),
           ),
         ],
       ),
@@ -565,7 +445,7 @@ class _InfoRow extends StatelessWidget {
   }
 }
 
-/// 🔚 تذييل الإصدار
+/// 🧾 التذييل
 class _AppVersionFooter extends StatelessWidget {
   const _AppVersionFooter();
 
@@ -576,19 +456,13 @@ class _AppVersionFooter extends StatelessWidget {
         const Divider(),
         const SizedBox(height: 16),
         Text(
-          'Al-Faw Zakhо Gathering © 2024',
-          style: TextStyle(
-            fontSize: 12,
-            color: Theme.of(context).hintColor,
-          ),
+          'Al-Faw Zakho Gathering © 2025',
+          style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor),
         ),
         const SizedBox(height: 4),
         Text(
-          'جميع الحقوق محفوظة',
-          style: TextStyle(
-            fontSize: 12,
-            color: Theme.of(context).hintColor,
-          ),
+          context.tr('all_rights_reserved'),
+          style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor),
         ),
       ],
     );
