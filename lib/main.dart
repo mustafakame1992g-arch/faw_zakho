@@ -12,27 +12,29 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'dart:async';
 
 // 🧩 Core
-import '/core/localization/app_localizations.dart';
-import '/core/providers/app_provider.dart';
-import '/core/providers/connectivity_provider.dart';
-import '/core/providers/theme_provider.dart';
-import '/core/providers/language_provider.dart';
-import '/core/services/analytics_service.dart';
-import '/core/network/api_client.dart';
-import '/core/perf/memory_manager.dart';
+import 'package:al_faw_zakho/core/localization/app_localizations.dart';
+import 'package:al_faw_zakho/core/providers/app_provider.dart';
+import 'package:al_faw_zakho/core/providers/connectivity_provider.dart';
+import 'package:al_faw_zakho/core/providers/theme_provider.dart';
+import 'package:al_faw_zakho/core/providers/language_provider.dart';
+import 'package:al_faw_zakho/core/services/analytics_service.dart';
+import 'package:al_faw_zakho/core/network/api_client.dart';
+import 'package:al_faw_zakho/core/perf/memory_manager.dart';
 
 // 🧱 Data
-import '/data/models/candidate_model.dart';
-import '/data/local/local_database.dart';
-import '/core/live/live_data_updater.dart';
+import 'package:al_faw_zakho/data/models/candidate_model.dart';
+import 'package:al_faw_zakho/data/local/local_database.dart';
+import 'package:al_faw_zakho/core/live/live_data_updater.dart';
 
 // 🎨 UI
-import '/presentation/screens/home/home_screen.dart';
-import '/presentation/widgets/loading_screen.dart';
-import '/presentation/widgets/error_screen.dart';
+import 'package:al_faw_zakho/presentation/screens/home/home_screen.dart';
+import 'package:al_faw_zakho/presentation/widgets/loading_screen.dart';
+import 'package:al_faw_zakho/presentation/widgets/error_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await LocalDatabase.init();
+  await LocalDatabase.ensureFreshNewsFromAssets();
 
   // ✅ تفعيل النظام العام للأخطاء
   await GlobalErrorHandler.setup(

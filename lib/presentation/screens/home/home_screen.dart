@@ -4,29 +4,29 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 // 🧩 مزوّدو الحالة (Providers)
-import '/core/providers/app_provider.dart';
-import '/core/providers/connectivity_provider.dart';
-import '/core/services/analytics_service.dart';
-import '/data/local/local_database.dart';
+import 'package:al_faw_zakho/core/providers/app_provider.dart';
+import 'package:al_faw_zakho/core/providers/connectivity_provider.dart';
+import 'package:al_faw_zakho/core/services/analytics_service.dart';
+import 'package:al_faw_zakho/data/local/local_database.dart';
 
 // 🎨 الثيم العام
 
 // 🏛️ الشاشات الأخرى
-import '/presentation/screens/provinces/provinces_screen.dart';
-import '/presentation/screens/offices/offices_main_screen.dart';
-import '/presentation/screens/faq/faq_screen.dart';
-import '/presentation/screens/news/news_list_screen.dart';
-import '/presentation/screens/settings/settings_screen.dart';
-import '/presentation/screens/about/about_screen.dart';
+import 'package:al_faw_zakho/presentation/screens/provinces/provinces_screen.dart';
+import 'package:al_faw_zakho/presentation/screens/offices/offices_main_screen.dart';
+import 'package:al_faw_zakho/presentation/screens/faq/faq_screen.dart';
+//import 'package:al_faw_zakho/presentation/screens/news/news_list_screen.dart';
+import 'package:al_faw_zakho/presentation/screens/settings/settings_screen.dart';
+import 'package:al_faw_zakho/presentation/screens/about/about_screen.dart';
 import '/presentation/screens/vision/vision_screen.dart';
 
 // 🧱 مكونات واجهة الهوم
-import 'widgets/home_appbar.dart';
-import 'widgets/loading_widget.dart';
-import 'widgets/connection_indicator.dart';
-import 'widgets/news_ticker.dart';
-import 'widgets/welcome_banner.dart';
-import 'widgets/home_grid.dart';
+import 'package:al_faw_zakho/presentation/screens/home/widgets/home_appbar.dart';
+import 'package:al_faw_zakho/presentation/screens/home/widgets/loading_widget.dart';
+import 'package:al_faw_zakho/presentation/screens/home/widgets/connection_indicator.dart';
+import 'package:al_faw_zakho/presentation/screens/home/widgets/news_ticker.dart';
+import 'package:al_faw_zakho/presentation/screens/home/widgets/welcome_banner.dart';
+import 'package:al_faw_zakho/presentation/screens/home/widgets/home_grid.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -138,77 +138,80 @@ class _HomeScreenState extends State<HomeScreen> {
   // ============================================================
   // 🎨 واجهة المستخدم
   // ============================================================
-  @override
-  Widget build(BuildContext context) {
-    if (_isPreloadingData) {
-      return LoadingWidget(progress: _preloadProgress);
-    }
-
-    return Scaffold(
-      appBar: HomeAppBar(
-        onSettingsTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const SettingsScreen()),
-        ),
-      ),
-      body: Consumer<ConnectivityProvider>(
-        builder: (context, connectivity, _) {
-          return SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const NewsTicker(),
-                const SizedBox(height: 10),
-                if (!connectivity.isOnline) const ConnectionIndicator(),
-                const WelcomeBanner(),
-                const SizedBox(height: 10),
-                HomeGrid(onTap: (id) => _handleCategoryTap(id, context)),
-              ],
-            ),
-          );
-        },
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: 0,
-        onDestinationSelected: (i) {
-          switch (i) {
-            case 1:
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const ProvincesScreen()));
-              break;
-            case 2:
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const NewsListScreen()));
-              break;
-            case 3:
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen()));
-              break;
-          }
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'الرئيسية',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.how_to_vote_outlined),
-            selectedIcon: Icon(Icons.how_to_vote),
-            label: 'المحافظات',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.article_outlined),
-            selectedIcon: Icon(Icons.article),
-            label: 'الأخبار',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'الإعدادات',
-          ),
-        ],
-      ),
-    );
+@override
+Widget build(BuildContext context) {
+  if (_isPreloadingData) {
+    return LoadingWidget(progress: _preloadProgress);
   }
+
+  return Scaffold(
+    appBar: HomeAppBar(
+      onSettingsTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const SettingsScreen()),
+      ),
+    ),
+    body: Consumer<ConnectivityProvider>(
+      builder: (context, connectivity, _) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // ✅ الشريط العلوي ثابت ولا يتحرك مع التمرير
+            const NewsTicker(),
+            const SizedBox(height: 10),
+
+            // بقية الصفحة قابلة للتمرير كالمعتاد
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!connectivity.isOnline) const ConnectionIndicator(),
+                    const WelcomeBanner(),
+                    const SizedBox(height: 10),
+                    HomeGrid(onTap: (id) => _handleCategoryTap(id, context)),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    ),
+    bottomNavigationBar: NavigationBar(
+      selectedIndex: 0,
+      onDestinationSelected: (i) {
+        switch (i) {
+          case 1:
+            Navigator.push(context, MaterialPageRoute(builder: (_) => const ProvincesScreen()));
+            break;
+          case 2:
+            Navigator.push(context, MaterialPageRoute(builder: (_) => AboutScreen()));
+            break;
+        }
+      },
+      destinations: const [
+        NavigationDestination(
+          icon: Icon(Icons.home_outlined),
+          selectedIcon: Icon(Icons.home),
+          label: 'الرئيسية',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.how_to_vote_outlined),
+          selectedIcon: Icon(Icons.how_to_vote),
+          label: 'المحافظات',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.info_outline),
+          selectedIcon: Icon(Icons.info_outline),
+          label: 'حولة',
+        ),
+      ],
+    ),
+  );
+}
+
 
   // ============================================================
   // 🔁 التعامل مع الضغط على الأقسام
@@ -229,15 +232,15 @@ class _HomeScreenState extends State<HomeScreen> {
       case 'faq':
         Navigator.push(context, MaterialPageRoute(builder: (_) => const FAQScreen()));
         break;
-      case 'news':
+      /*case 'news':
         Navigator.push(context, MaterialPageRoute(builder: (_) => const NewsListScreen()));
-        break;
-      case 'settings':
+        break;*/
+      /*case 'settings':
         Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen()));
-        break;
-      case 'about':
+        break;*/
+      /*case 'about':
         Navigator.push(context, MaterialPageRoute(builder: (_) => const AboutScreen()));
-        break;
+        break;*/
     }
   }
 }

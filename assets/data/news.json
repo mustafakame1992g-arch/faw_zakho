@@ -14,7 +14,7 @@
   },
   {
     "id": "news_002",
-    "titleAr": "إطلاق البرنامج الانتخابي الجديد",
+    "titleAr": "إطلاق البرنامج الانتخابيyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyuiuiuiuii الجديد",
     "titleEn": "Launch of New Electoral Program",
     "contentAr": "تم إطلاق البرنامج الانتخابي المتكامل الذي يركز على التنمية المستدامة وتحسين الخدمات.",
     "contentEn": "The comprehensive electoral program focusing on sustainable development and service improvement has been launched.",
@@ -24,5 +24,32 @@
     "category": "إعلانات",
     "isBreaking": false,
     "viewCount": 89
+  },
+  {
+    "id": "news_003",
+    "titleAr": "إطلاyyyyuiuiuiuii الجديد",
+    "titleEn": "Launch of New Electoral Program",
+    "contentAr": "تم إطلاق البرنامج الانتخابي المتكامل الذي يركز على التنمية المستدامة وتحسين الخدمات.",
+    "contentEn": "The comprehensive electoral program focusing on sustainable development and service improvement has been launched.",
+    "imagePath": "assets/images/news/program.jpg",
+    "publishDate": "2024-09-28T10:30:00Z",
+    "author": "فريق الإعلام",
+    "category": "إعلانات",
+    "isBreaking": false,
+    "viewCount": 89
+  },
+
+  {
+    "id": "news_004",
+    "titleAr": "إطلاق البرنامج الانتخابيyyالجديد",
+    "titleEn": "Launch of New Electoral Program",
+    "contentAr": "تم إطلاق البرنامج الانتخابي المتكامل الذي يركز على التنمية المستدامة وتحسين الخدمات.",
+    "contentEn": "The comprehensive electoral program focusing on sustainable development and service improvement has been launched.",
+    "imagePath": "assets/images/news/program.jpg",
+    "publishDate": "2024-09-28T10:30:00Z",
+    "author": "فريق الإعلام",
+    "category": "إعلانات",
+    "isBreaking": true,
+    "viewCount": 70
   }
 ]

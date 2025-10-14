@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '/presentation/themes/app_theme.dart';
+import 'package:al_faw_zakho/presentation/themes/app_theme.dart';
 
 /// 🗳️ شبكة أقسام الشاشة الرئيسية
 ///
@@ -23,8 +23,8 @@ class HomeGrid extends StatelessWidget {
       {'id': 'offices', 'title': 'مكاتبنا', 'icon': Icons.account_balance},
       {'id': 'faq', 'title': 'الأسئلة الشائعة', 'icon': Icons.help_outline},
       {'id': 'program', 'title': 'البرنامج الانتخابي', 'icon': Icons.auto_stories},
-      {'id': 'news', 'title': 'الأخبار', 'icon': Icons.article},
-      {'id': 'settings', 'title': 'الإعدادات', 'icon': Icons.settings},
+      //{'id': 'news', 'title': 'الأخبار', 'icon': Icons.article},
+      //{'id': 'about', 'title': 'حولة', 'icon': Icons.adb_outlined},
     ];
 
     return GridView.builder(

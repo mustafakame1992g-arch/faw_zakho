@@ -3,9 +3,9 @@ import 'package:al_faw_zakho/core/providers/language_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import '/core/localization/app_localizations.dart';
-import '/core/services/analytics_service.dart';
-import '/data/models/candidate_model.dart';
+import 'package:al_faw_zakho/core/localization/app_localizations.dart';
+import 'package:al_faw_zakho/core/services/analytics_service.dart';
+import 'package:al_faw_zakho/data/models/candidate_model.dart';
 
 class CandidateDetailsScreen extends StatelessWidget {
   final CandidateModel candidate;

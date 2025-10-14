@@ -1,9 +1,9 @@
 import 'package:al_faw_zakho/core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '/core/providers/theme_provider.dart';
-import '/core/providers/language_provider.dart';
-import '/core/services/analytics_service.dart';
+import 'package:al_faw_zakho/core/providers/theme_provider.dart';
+import 'package:al_faw_zakho/core/providers/language_provider.dart';
+import 'package:al_faw_zakho/core/services/analytics_service.dart';
 
 /// ⚙️ شاشة الإعدادات المتكاملة (لغة + مظهر + حول التطبيق)
 class SettingsScreen extends StatelessWidget {

@@ -1,4 +1,4 @@
-import '/domain/entities/candidate.dart';
+import 'package:al_faw_zakho/domain/entities/candidate.dart';
 
 abstract class CandidateRepository {
   Future<List<Candidate>> getCandidates();

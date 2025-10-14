@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import '/core/providers/language_provider.dart';
-import '/presentation/themes/app_theme.dart';
+import 'package:al_faw_zakho/core/providers/language_provider.dart';
+import 'package:al_faw_zakho/presentation/themes/app_theme.dart';
 
 class VisionScreen extends StatefulWidget {
   const VisionScreen({super.key});

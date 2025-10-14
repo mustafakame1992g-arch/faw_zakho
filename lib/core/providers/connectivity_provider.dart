@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import '/core/services/analytics_service.dart';
-import '/core/services/performance_tracker.dart';
+import 'package:al_faw_zakho/core/services/analytics_service.dart';
+import 'package:al_faw_zakho/core/services/performance_tracker.dart';
 
 /// 🌐 [ConnectivityProvider] - مدير حالة الاتصال بالإنترنت المتقدم
 /// 

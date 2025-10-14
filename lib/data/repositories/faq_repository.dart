@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:developer' as developer;
 import 'package:flutter/services.dart';
 import 'package:hive/hive.dart';
-import '../models/faq_model.dart';
+import 'package:al_faw_zakho/data/models/faq_model.dart';
 
 /// 🧩 واجهة المستودع العام للأسئلة الشائعة (Repository Interface)
 abstract class FAQRepository {

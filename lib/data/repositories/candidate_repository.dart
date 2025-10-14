@@ -2,8 +2,8 @@ import 'dart:io';
 import 'package:hive/hive.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
-import '../models/candidate_model.dart';
-import '../../core/services/analytics_service.dart';
+import 'package:al_faw_zakho/data/models/candidate_model.dart';
+import 'package:al_faw_zakho/core/services/analytics_service.dart';
 
 class CandidateRepository {
   static const String _boxName = 'candidates';

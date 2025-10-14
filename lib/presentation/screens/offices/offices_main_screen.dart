@@ -1,7 +1,7 @@
 // 🏢 offices_main_screen.dart — نسخة موحدة الألوان مع شاشات المرشحين
 import 'package:flutter/material.dart';
-import '/data/local/local_database.dart';
-import '/data/models/office_model.dart';
+import 'package:al_faw_zakho/data/local/local_database.dart';
+import 'package:al_faw_zakho/data/models/office_model.dart';
 
 class OfficesScreen extends StatefulWidget {
   const OfficesScreen({super.key});

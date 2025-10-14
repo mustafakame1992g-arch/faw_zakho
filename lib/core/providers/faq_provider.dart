@@ -1,8 +1,8 @@
 // lib/core/providers/faq_provider.dart
 import 'package:al_faw_zakho/core/localization/app_localizations.dart';
 import 'package:flutter/foundation.dart';
-import '../../data/repositories/faq_repository.dart';
-import '../../data/models/faq_model.dart';
+import 'package:al_faw_zakho/data/repositories/faq_repository.dart';
+import 'package:al_faw_zakho/data/models/faq_model.dart';
 
 class FAQProvider with ChangeNotifier {
   final FAQRepository _repository;

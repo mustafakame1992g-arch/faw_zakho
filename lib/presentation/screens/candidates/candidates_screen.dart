@@ -2,13 +2,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '/core/providers/language_provider.dart';
-import '/core/providers/connectivity_provider.dart';
-import '/core/services/analytics_service.dart';
-import '/data/local/local_database.dart';
-import '/presentation/widgets/error_screen.dart';
-import '/presentation/widgets/loading_screen.dart';
-import '/presentation/screens/candidates/global_candidates_search_screen.dart';
+import 'package:al_faw_zakho/core/providers/language_provider.dart';
+import 'package:al_faw_zakho/core/providers/connectivity_provider.dart';
+import 'package:al_faw_zakho/core/services/analytics_service.dart';
+import 'package:al_faw_zakho/data/local/local_database.dart';
+import 'package:al_faw_zakho/presentation/widgets/error_screen.dart';
+import 'package:al_faw_zakho/presentation/widgets/loading_screen.dart';
+import 'package:al_faw_zakho/presentation/screens/candidates/global_candidates_search_screen.dart';
 
 class CandidatesScreen extends StatefulWidget {
   const CandidatesScreen({super.key});

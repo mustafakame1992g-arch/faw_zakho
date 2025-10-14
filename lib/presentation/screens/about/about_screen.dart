@@ -40,7 +40,7 @@ class AboutScreen extends StatelessWidget {
             Card(
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               elevation: 0,
-              color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
+              color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: .3),
               child: const Padding(
                 padding: EdgeInsets.all(16),
                 child: Text(

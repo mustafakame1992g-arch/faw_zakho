@@ -1,5 +1,5 @@
 // core/utils/province_search_engine.dart
-import '/data/models/candidate_model.dart';
+import 'package:al_faw_zakho/data/models/candidate_model.dart';
 
 class ProvinceSearchEngine {
   late Map<String, List<CandidateModel>> _provinceCandidates;

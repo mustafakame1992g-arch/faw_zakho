@@ -1,9 +1,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '/core/services/analytics_service.dart';
-import '/core/services/performance_tracker.dart';
-import '/core/constants/app_constants.dart';
+import 'package:al_faw_zakho/core/services/analytics_service.dart';
+import 'package:al_faw_zakho/core/services/performance_tracker.dart';
+import 'package:al_faw_zakho/core/constants/app_constants.dart';
 
 class ThemeProvider with ChangeNotifier {
   ThemeMode _themeMode = AppConstants.defaultTheme;

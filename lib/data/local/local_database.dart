@@ -4,18 +4,19 @@ import 'dart:convert';
 import 'dart:developer' as developer;
 
 import 'package:al_faw_zakho/data/repositories/faq_repository.dart';
+import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import '/data/models/faq_model.dart';
-import '/core/services/analytics_service.dart';
-import '/core/services/performance_tracker.dart';
-import '/core/cache/prefs_manager.dart';
+import 'package:al_faw_zakho/data/models/faq_model.dart';
+import 'package:al_faw_zakho/core/services/analytics_service.dart';
+import 'package:al_faw_zakho/core/services/performance_tracker.dart';
+import 'package:al_faw_zakho/core/cache/prefs_manager.dart';
 
 // النماذج + الـ Adapters
-import '/data/models/office_model.dart';
-import '/data/models/candidate_model.dart';
-import '/data/models/news_model.dart';
+import 'package:al_faw_zakho/data/models/office_model.dart';
+import 'package:al_faw_zakho/data/models/candidate_model.dart';
+import 'package:al_faw_zakho/data/models/news_model.dart';
 
 
 class LocalDatabase {
@@ -62,6 +63,61 @@ static Future<Box> _openFaqs() async => await Hive.openBox(_faqBoxName);
 static Future<Box> _openNews() async => await Hive.openBox('news');
 static Future<Box> _openOffices() async => await Hive.openBox('offices');
 
+
+/// يعيد ضبط الأخبار ويزرعها من assets/data/news.json (قراءة واحدة نظيفة)
+/// إعادة ملء الأخبار من assets/data/news.json بأمان
+static Future<void> ensureFreshNewsFromAssets() async {
+  await _ensureInitialized(); // 👈 لا شيء قبل التهيئة
+
+  // 1) نظّف المخزون القديم
+  try {
+    if (!Hive.isBoxOpen('news')) {
+      await Hive.openBox('news');
+    }
+    await Hive.box('news').clear();
+  } catch (_) {}
+  await PrefsManager.remove(_newsKey);
+  debugPrint('🧹 [NEWS] Cleared Hive + fallback for $_newsKey');
+
+  // 2) اقرأ من الأصول واحفظ
+  try {
+    final raw = await rootBundle.loadString('assets/data/news.json');
+    final List<dynamic> arr = jsonDecode(raw) as List<dynamic>;
+    if (arr.isEmpty) {
+      debugPrint('⚠️ [NEWS] assets/data/news.json is empty.');
+      return;
+    }
+
+    final items = arr
+        .map((e) => NewsModel.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+
+    // 👈 هذا يستدعي _saveList ويطبق حدّ 25 عبر pruneOldNewsKeepLatest
+    await saveNews(items);
+
+    debugPrint('✅ [NEWS] Seeded ${items.length} items from assets under $_newsKey');
+  } catch (e) {
+    debugPrint('❌ [NEWS] ensureFreshNewsFromAssets failed: $e');
+  }
+}
+
+
+/// تنظيف الأخبار من Hive و SharedPreferences بشكل آمن
+static Future<void> clearNewsEverywhere() async {
+  await _ensureInitialized(); // 👈 يضمن أن init() تم
+
+  try {
+    if (!Hive.isBoxOpen('news')) {
+      await Hive.openBox('news');
+    }
+    await Hive.box('news').clear();
+  } catch (e) {
+    debugPrint('clearNewsEverywhere hive error: $e');
+  }
+
+  await PrefsManager.remove(_newsKey);
+  debugPrint('🧹 Cleared news from Hive and fallback.');
+}
 
 
 // 🧩 نظام إصلاح ذكي ومحترف لصندوق الأخبار — يعمل تلقائياً فقط عند اكتشاف خلل
@@ -359,11 +415,64 @@ static List<CandidateModel> getCandidates() {
   static Future<void> saveFAQs(List<dynamic> v) async => _saveList(_faqBox, _faqsKey, v, 'FAQs');
   static List<dynamic>  getFAQs() => _getList(_faqBox, _faqsKey, 'FAQs');
 
+
+
+// 💾 حفظ الأخبار
 // 💾 حفظ الأخبار
 static Future<void> saveNews(List<NewsModel> newsList) async {
   final jsonList = newsList.map((n) => n.toJson()).toList();
   await _saveList(_newsBox, _newsKey, jsonList, 'News');
+  await pruneOldNewsKeepLatest(); // ← مهم: تشذيب بعد كل حفظ   ← مهم: تطبيق سقف 25 بعد كل حفظ
 }
+
+
+
+
+
+// يحافظ على أحدث 25 خبر داخل القائمة المخزّنة تحت المفتاح _newsKey
+static const int kMaxNewsItems = 25;
+
+static Future<void> pruneOldNewsKeepLatest() async {
+  // اقرأ القائمة الخام المخزّنة تحت المفتاح all_news
+  final raw = _getList(_newsBox, _newsKey, 'News');
+  if (raw.isEmpty) return;
+
+  // حوّل إلى نماذج ثم فرز: الأحدث أولاً
+  final list = raw
+      .map((e) => NewsModel.fromJson(Map<String, dynamic>.from(e)))
+      .toList()
+    ..sort((a, b) => b.publishDate.compareTo(a.publishDate));
+
+  // لو القائمة ≤ 25 ما نحتاج أي حذف
+  if (list.length <= kMaxNewsItems) return;
+
+  // احتفظ بأحدث 25 ثم احفظ القائمة من جديد تحت نفس المفتاح
+  final keep = list.take(kMaxNewsItems).toList();
+  await _saveList(
+    _newsBox,
+    _newsKey,
+    keep.map((n) => n.toJson()).toList(),
+    'News',
+  );
+
+  debugPrint('[PRUNE] Kept $kMaxNewsItems, removed ${list.length - kMaxNewsItems}.');
+}
+
+
+
+/// يعيد حتى [limit] عناصر للشريط: العاجل أولاً ثم الأحدث
+static Future<List<NewsModel>> getTopTickerNews({int limit = 10}) async {
+  final list = await getNews();
+  if (list.isEmpty) return [];
+
+  list.sort((a, b) {
+    final breaking = (b.isBreaking ? 1 : 0).compareTo(a.isBreaking ? 1 : 0);
+    return breaking != 0 ? breaking : b.publishDate.compareTo(a.publishDate);
+  });
+
+  return list.take(limit).toList();
+}
+
 
 // 📥 جلب الأخبار وتحويلها إلى NewsModel
 static Future<List<NewsModel>> getNews() async {
@@ -395,6 +504,21 @@ static Future<List<NewsModel>> getNews() async {
         hasCorrections = true;
         fixedCount++;
       }
+
+int _dbgCount = 0; // ضعها أعلى الدالة كمتغيّر محلي قبل map(...)
+final newsList = rawList.map((e) {
+  final map = Map<String, dynamic>.from(e);
+
+  if (_dbgCount < 5) {
+    debugPrint('RAW KEYS: ${map.keys.toList()}');
+    debugPrint('RAW titleAr=${map['titleAr']} | title_ar=${map['title_ar']} | title=${map['title']}');
+    _dbgCount++;
+  }
+
+  var publishDate = map['publishDate'] ?? map['publish_date'];
+  // ... (باقي كودك كما هو)
+  return NewsModel.fromJson(map);
+}).toList();
 
       return NewsModel.fromJson(map);
     }).toList();

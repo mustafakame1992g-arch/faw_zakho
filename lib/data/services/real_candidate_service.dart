@@ -1,8 +1,8 @@
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
-import '../models/candidate_model.dart';
-import '../repositories/candidate_repository.dart';
-import '../static/iraqi_provinces.dart';
+import 'package:al_faw_zakho/data/models/candidate_model.dart';
+import 'package:al_faw_zakho/data/repositories/candidate_repository.dart';
+import 'package:al_faw_zakho/data/static/iraqi_provinces.dart';
 
 class RealCandidateService {
   final CandidateRepository _repository = CandidateRepository();

@@ -15,8 +15,8 @@ import 'dart:developer' as developer;
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
-import '/core/config/app_config.dart';
-import '/data/local/local_database.dart';
+import 'package:al_faw_zakho/core/config/app_config.dart';
+import 'package:al_faw_zakho/data/local/local_database.dart';
 
 /// 🔧 الإعدادات العامة لمعالجة الأخطاء
 class ErrorHandlerConfig {

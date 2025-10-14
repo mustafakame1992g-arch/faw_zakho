@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '/data/models/candidate_model.dart';
+import 'package:al_faw_zakho/data/models/candidate_model.dart';
 
 class CandidateCard extends StatelessWidget {
   final CandidateModel candidate;

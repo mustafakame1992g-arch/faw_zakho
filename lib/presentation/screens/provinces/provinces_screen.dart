@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../candidates/candidates_by_province_screen.dart';
-import '/core/localization/app_localizations.dart';
-import '/core/services/analytics_service.dart';
-import '/data/static/iraqi_provinces.dart';
-import '/data/local/local_database.dart';
-import '/data/models/candidate_model.dart';
-import '/core/utils/province_search_engine.dart';
+import 'package:al_faw_zakho/presentation/screens/candidates/candidates_by_province_screen.dart';
+import 'package:al_faw_zakho/core/localization/app_localizations.dart';
+import 'package:al_faw_zakho/core/services/analytics_service.dart';
+import 'package:al_faw_zakho/data/static/iraqi_provinces.dart';
+import 'package:al_faw_zakho/data/local/local_database.dart';
+import 'package:al_faw_zakho/data/models/candidate_model.dart';
+import 'package:al_faw_zakho/core/utils/province_search_engine.dart';
 
 class ProvincesScreen extends StatefulWidget {
   const ProvincesScreen({super.key});

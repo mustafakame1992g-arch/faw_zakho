@@ -1,7 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'dart:developer' as developer;
-import '/core/network/api_client.dart';
+import 'package:al_faw_zakho/core/network/api_client.dart';
 
 class AppProvider extends ChangeNotifier {
   ApiClient? _apiClient;
